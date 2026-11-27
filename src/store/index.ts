@@ -8,6 +8,14 @@ import {
     logout,
     setCredentials,
 } from './slices/authSlice';
+import {
+    clearSearch,
+    clearUserDetail,
+    fetchUserDetail,
+    searchGitHubUsers,
+    toggleFollowUser,
+    userReducer,
+} from './slices/userSlice';
 
 const authListenerMiddleware = createListenerMiddleware();
 
@@ -32,6 +40,7 @@ authListenerMiddleware.startListening({
 
 export const store = configureStore({
     reducer: {
+        user: userReducer,
         auth: authReducer,
     },
     middleware: (getDefaultMiddleware) =>
@@ -45,7 +54,15 @@ setUnauthorizedHandler(() => {
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
-export { logout, setCredentials, clearLoggingOut };
+export {
+    clearSearch,
+    clearUserDetail,
+    fetchUserDetail,
+    logout,
+    searchGitHubUsers,
+    setCredentials,
+    toggleFollowUser,
+};
 export {
     selectAuthToken,
     selectAuthUser,
