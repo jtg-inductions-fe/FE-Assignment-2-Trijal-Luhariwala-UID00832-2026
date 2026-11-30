@@ -1,9 +1,9 @@
 export { apiClient, setUnauthorizedHandler } from './apiClient';
-export { mapGitHubUser, mapGitHubSearchUsers } from './userMapper';
+export { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
 export {
-    searchUsers,
-    getUserByUsername,
     checkIsFollowing,
     followUser,
+    getUserByUsername,
+    searchUsers,
     unfollowUser,
 } from './userService';

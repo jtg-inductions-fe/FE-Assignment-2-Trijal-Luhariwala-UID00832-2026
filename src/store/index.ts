@@ -1,5 +1,6 @@
-import { STORAGE_KEYS } from '@constant';
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
+
+import { STORAGE_KEYS } from '@constant';
 import { setUnauthorizedHandler } from '@services';
 
 import {
@@ -63,10 +64,15 @@ export {
     setCredentials,
     toggleFollowUser,
 };
+export { useAppDispatch, useAppSelector, useAuth } from './hooks';
 export {
     selectAuthToken,
     selectAuthUser,
     selectIsAuthenticated,
     selectIsLoggingOut,
 } from './selectors/authSelector';
-export { useAppDispatch, useAppSelector, useAuth } from './hooks';
+export {
+    selectSearchTotalPages,
+    selectUserDetail,
+    selectUserSearch,
+} from './selectors/userSelector';

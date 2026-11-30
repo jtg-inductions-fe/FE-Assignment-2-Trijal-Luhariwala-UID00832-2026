@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Alert, Stack } from '@mui/material';
 
@@ -27,14 +27,19 @@ export const UserSearchContainer = () => {
     const totalPages = useAppSelector(selectSearchTotalPages);
 
     const [inputValue, setInputValue] = useState(query);
+    const activeRequestRef = useRef<{ abort: () => void } | null>(null);
+
+    const abortActiveRequest = useCallback(() => {
+        activeRequestRef.current?.abort();
+        activeRequestRef.current = null;
+    }, []);
+
+    useEffect(() => abortActiveRequest, [abortActiveRequest]);
 
     useEffect(() => {
         const trimmed = inputValue.trim();
 
         if (!trimmed) {
-            if (hasSearched) {
-                dispatch(clearSearch());
-            }
             return;
         }
 
@@ -43,19 +48,35 @@ export const UserSearchContainer = () => {
         }
 
         const timer = setTimeout(() => {
-            void dispatch(searchGitHubUsers({ query: trimmed, page: 1 }));
+            abortActiveRequest();
+            const request = dispatch(
+                searchGitHubUsers({ query: trimmed, page: 1 }),
+            );
+            activeRequestRef.current = request;
         }, APP_CONFIG.SEARCH_DEBOUNCE_MS);
 
         return () => clearTimeout(timer);
-    }, [dispatch, hasSearched, inputValue, query]);
+    }, [abortActiveRequest, dispatch, hasSearched, inputValue, query]);
+
+    const handleInputChange = (value: string) => {
+        abortActiveRequest();
+        setInputValue(value);
+
+        if (!value.trim()) {
+            dispatch(clearSearch());
+        }
+    };
 
     const handleClear = () => {
+        abortActiveRequest();
         setInputValue('');
         dispatch(clearSearch());
     };
 
     const handlePageChange = (page: number) => {
-        void dispatch(searchGitHubUsers({ query, page }));
+        abortActiveRequest();
+        const request = dispatch(searchGitHubUsers({ query, page }));
+        activeRequestRef.current = request;
     };
 
     return (
@@ -69,9 +90,8 @@ export const UserSearchContainer = () => {
         >
             <SearchBox
                 value={inputValue}
-                onChange={setInputValue}
+                onChange={handleInputChange}
                 onClear={handleClear}
-                isLoading={isLoading}
             />
 
             {error && (

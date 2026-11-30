@@ -2,18 +2,21 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Button, CircularProgress, Typography } from '@mui/material';
 
-import { getUserDetailRoute } from '@constant';
-import type { SearchUserItem } from '@types';
+import { APP_CONFIG, getUserDetailRoute } from '@constant';
 
 import {
+    ListContainer,
+    LoadingOverlay,
     PaginationBar,
     ResultRow,
     ResultsWrapper,
     StatusBox,
     UserAvatar,
     UserGroup,
-    UsernameLink,
+    UsernameText,
 } from './searchList.styles';
+
+import type { SearchUserItem } from '@types';
 
 export interface SearchResultListProps {
     users: SearchUserItem[];
@@ -38,7 +41,7 @@ export const SearchResultList = ({
     onPrevPage,
     onNextPage,
 }: SearchResultListProps) => {
-    if (isLoading) {
+    if (isLoading && users.length === 0) {
         return (
             <ResultsWrapper>
                 <StatusBox>
@@ -67,23 +70,39 @@ export const SearchResultList = ({
         );
     }
 
+    const accessibleCount = Math.min(totalCount, APP_CONFIG.SEARCH_MAX_RESULTS);
+    const isCapped = totalCount > APP_CONFIG.SEARCH_MAX_RESULTS;
+
     return (
         <ResultsWrapper>
             <Typography variant="body2" color="text.secondary">
-                Showing {users.length} of {totalCount.toLocaleString()} users
+                Page {currentPage} of {totalPages} &middot;{' '}
+                {accessibleCount.toLocaleString()}
+                {isCapped ? '+' : ''} {accessibleCount === 1 ? 'user' : 'users'}
             </Typography>
 
-            {users.map((user) => (
-                <ResultRow key={user.id} elevation={0}>
-                    <UserGroup>
-                        <UserAvatar src={user.avatarUrl} alt={user.login} />
-                        <UsernameLink to={getUserDetailRoute(user.login)}>
-                            {user.login}
-                        </UsernameLink>
-                    </UserGroup>
-                    <ChevronRightIcon aria-hidden="true" />
-                </ResultRow>
-            ))}
+            <ListContainer isLoading={isLoading} aria-busy={isLoading}>
+                {isLoading && (
+                    <LoadingOverlay>
+                        <CircularProgress color="secondary" />
+                    </LoadingOverlay>
+                )}
+
+                {users.map((user) => (
+                    <ResultRow
+                        key={user.id}
+                        to={getUserDetailRoute(user.login)}
+                    >
+                        <UserGroup>
+                            <UserAvatar src={user.avatarUrl} alt="" />
+                            <UsernameText variant="subtitle1">
+                                {user.login}
+                            </UsernameText>
+                        </UserGroup>
+                        <ChevronRightIcon aria-hidden="true" />
+                    </ResultRow>
+                ))}
+            </ListContainer>
 
             {totalPages > 1 && (
                 <PaginationBar aria-label="Search results pagination">
@@ -92,7 +111,7 @@ export const SearchResultList = ({
                         color="secondary"
                         startIcon={<ChevronLeftIcon />}
                         onClick={onPrevPage}
-                        disabled={currentPage <= 1}
+                        disabled={isLoading || currentPage <= 1}
                     >
                         Prev
                     </Button>
@@ -104,7 +123,7 @@ export const SearchResultList = ({
                         color="secondary"
                         endIcon={<ChevronRightIcon />}
                         onClick={onNextPage}
-                        disabled={currentPage >= totalPages}
+                        disabled={isLoading || currentPage >= totalPages}
                     >
                         Next
                     </Button>

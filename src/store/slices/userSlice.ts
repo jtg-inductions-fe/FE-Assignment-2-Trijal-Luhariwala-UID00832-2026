@@ -1,5 +1,6 @@
-import { ERROR_MESSAGES } from '@constant';
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+
+import { ERROR_MESSAGES } from '@constant';
 import {
     checkIsFollowing,
     followUser,
@@ -7,7 +8,8 @@ import {
     searchUsers,
     unfollowUser,
 } from '@services';
-import type { SearchUserItem, User } from '@types';
+
+import type { SearchUserItem, SearchUsersResponse, User } from '@types';
 
 export interface UserState {
     search: {
@@ -18,6 +20,7 @@ export interface UserState {
         hasSearched: boolean;
         isLoading: boolean;
         error: string | null;
+        currentRequestId: string | null;
     };
     detail: {
         user: User | null;
@@ -37,6 +40,7 @@ const initialState: UserState = {
         hasSearched: false,
         isLoading: false,
         error: null,
+        currentRequestId: null,
     },
     detail: {
         user: null,
@@ -47,30 +51,34 @@ const initialState: UserState = {
     },
 };
 
-const getError = (err: unknown) =>
+const getError = (err: unknown): string =>
     err instanceof Error ? err.message : ERROR_MESSAGES.GENERIC;
 
-export const searchGitHubUsers = createAsyncThunk(
-    'user/search',
-    async (
-        { query, page = 1 }: { query: string; page?: number },
-        { rejectWithValue },
-    ) => {
+export const searchGitHubUsers = createAsyncThunk<
+    SearchUsersResponse,
+    { query: string; page: number },
+    { rejectValue: string }
+>(
+    'user/searchGitHubUsers',
+    async ({ query, page }, { signal, rejectWithValue }) => {
         try {
-            const data = await searchUsers(query, page);
-            return { query, page, ...data };
+            return await searchUsers(query, page, signal);
         } catch (err) {
+            if (signal.aborted) {
+                throw err;
+            }
             return rejectWithValue(getError(err));
         }
     },
 );
 
-export const fetchUserDetail = createAsyncThunk(
+export const fetchUserDetail = createAsyncThunk<
+    { user: User; isFollowing: boolean },
+    { username: string; checkFollow: boolean },
+    { rejectValue: string }
+>(
     'user/fetchDetail',
-    async (
-        { username, checkFollow }: { username: string; checkFollow: boolean },
-        { rejectWithValue },
-    ) => {
+    async ({ username, checkFollow }, { rejectWithValue }) => {
         try {
             const [user, isFollowing] = await Promise.all([
                 getUserByUsername(username),
@@ -83,12 +91,13 @@ export const fetchUserDetail = createAsyncThunk(
     },
 );
 
-export const toggleFollowUser = createAsyncThunk(
+export const toggleFollowUser = createAsyncThunk<
+    boolean,
+    { username: string; isFollowing: boolean },
+    { rejectValue: string }
+>(
     'user/toggleFollow',
-    async (
-        { username, isFollowing }: { username: string; isFollowing: boolean },
-        { rejectWithValue },
-    ) => {
+    async ({ username, isFollowing }, { rejectWithValue }) => {
         try {
             if (isFollowing) {
                 await unfollowUser(username);
@@ -115,22 +124,33 @@ const userSlice = createSlice({
     },
     extraReducers: (builder) => {
         builder
-            .addCase(searchGitHubUsers.pending, (state) => {
+            .addCase(searchGitHubUsers.pending, (state, action) => {
+                state.search.currentRequestId = action.meta.requestId;
                 state.search.isLoading = true;
                 state.search.error = null;
             })
-            .addCase(searchGitHubUsers.fulfilled, (state, { payload }) => {
-                state.search.query = payload.query;
-                state.search.currentPage = payload.page;
-                state.search.items = payload.items;
-                state.search.totalCount = payload.totalCount;
-                state.search.hasSearched = true;
+            .addCase(searchGitHubUsers.fulfilled, (state, action) => {
+                if (state.search.currentRequestId !== action.meta.requestId) {
+                    return;
+                }
+                state.search.currentRequestId = null;
                 state.search.isLoading = false;
+                state.search.hasSearched = true;
+                state.search.query = action.meta.arg.query;
+                state.search.currentPage = action.meta.arg.page;
+                state.search.items = action.payload.items;
+                state.search.totalCount = action.payload.totalCount;
             })
             .addCase(searchGitHubUsers.rejected, (state, action) => {
+                if (state.search.currentRequestId !== action.meta.requestId) {
+                    return;
+                }
+                state.search.currentRequestId = null;
                 state.search.isLoading = false;
-                state.search.error =
-                    (action.payload as string) ?? ERROR_MESSAGES.GENERIC;
+                if (!action.meta.aborted) {
+                    state.search.error =
+                        action.payload ?? ERROR_MESSAGES.GENERIC;
+                }
             })
             .addCase(fetchUserDetail.pending, (state) => {
                 state.detail.isLoading = true;
@@ -144,8 +164,7 @@ const userSlice = createSlice({
             .addCase(fetchUserDetail.rejected, (state, action) => {
                 state.detail.user = null;
                 state.detail.isLoading = false;
-                state.detail.error =
-                    (action.payload as string) ?? ERROR_MESSAGES.GENERIC;
+                state.detail.error = action.payload ?? ERROR_MESSAGES.GENERIC;
             })
             .addCase(toggleFollowUser.pending, (state) => {
                 state.detail.isFollowLoading = true;
@@ -160,8 +179,7 @@ const userSlice = createSlice({
             })
             .addCase(toggleFollowUser.rejected, (state, action) => {
                 state.detail.isFollowLoading = false;
-                state.detail.error =
-                    (action.payload as string) ?? ERROR_MESSAGES.GENERIC;
+                state.detail.error = action.payload ?? ERROR_MESSAGES.GENERIC;
             });
     },
 });

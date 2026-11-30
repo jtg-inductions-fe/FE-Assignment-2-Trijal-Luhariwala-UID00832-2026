@@ -10,12 +10,11 @@ import { ROUTES } from '@constant';
 import {
     clearUserDetail,
     fetchUserDetail,
-    selectAuthUser,
-    selectIsAuthenticated,
     selectUserDetail,
     toggleFollowUser,
     useAppDispatch,
     useAppSelector,
+    useAuth,
 } from '@store';
 
 export const UserDetailContainer = () => {
@@ -23,8 +22,7 @@ export const UserDetailContainer = () => {
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
-    const isAuthenticated = useAppSelector(selectIsAuthenticated);
-    const authUser = useAppSelector(selectAuthUser);
+    const { isAuthenticated, user: authUser } = useAuth();
     const { user, isFollowing, isLoading, isFollowLoading, error } =
         useAppSelector(selectUserDetail);
 
@@ -46,19 +44,54 @@ export const UserDetailContainer = () => {
                 checkFollow: canFollow,
             }),
         );
-
-        return () => {
-            dispatch(clearUserDetail());
-        };
     }, [canFollow, dispatch, username]);
 
-    if (isLoading) {
+    useEffect(
+        () => () => {
+            dispatch(clearUserDetail());
+        },
+        [dispatch, username],
+    );
+
+    const handleBack = () => {
+        const historyState = window.history.state as { idx?: number } | null;
+
+        if ((historyState?.idx ?? 0) > 0) {
+            void navigate(-1);
+            return;
+        }
+
+        void navigate(ROUTES.HOME, { replace: true });
+    };
+
+    const showLoader = !user && (isLoading || (Boolean(username) && !error));
+
+    if (showLoader) {
         return (
             <Stack flex={1} alignItems="center" justifyContent="center">
                 <CircularProgress color="secondary" />
             </Stack>
         );
     }
+
+    const followButton =
+        user && canFollow ? (
+            <Button
+                variant={isFollowing ? 'outlined' : 'contained'}
+                color="primary"
+                disabled={isFollowLoading}
+                onClick={() =>
+                    void dispatch(
+                        toggleFollowUser({
+                            username: user.login,
+                            isFollowing,
+                        }),
+                    )
+                }
+            >
+                {isFollowing ? 'Unfollow' : 'Follow'}
+            </Button>
+        ) : undefined;
 
     return (
         <Stack
@@ -70,37 +103,15 @@ export const UserDetailContainer = () => {
             sx={({ mixins }) => ({ maxWidth: mixins.toRem(720) })}
             aria-label="User profile"
         >
-            <Stack
-                direction="row"
-                justifyContent="space-between"
-                alignItems="center"
-            >
+            <Stack direction="row" alignItems="center">
                 <Button
                     variant="text"
                     color="secondary"
                     startIcon={<ArrowBackIcon />}
-                    onClick={() => void navigate(ROUTES.HOME)}
+                    onClick={handleBack}
                 >
-                    Back to search
+                    Back
                 </Button>
-
-                {user && canFollow && (
-                    <Button
-                        variant={isFollowing ? 'outlined' : 'contained'}
-                        color="primary"
-                        disabled={isFollowLoading}
-                        onClick={() =>
-                            void dispatch(
-                                toggleFollowUser({
-                                    username: user.login,
-                                    isFollowing,
-                                }),
-                            )
-                        }
-                    >
-                        {isFollowing ? 'Unfollow' : 'Follow'}
-                    </Button>
-                )}
             </Stack>
 
             {error && (
@@ -109,7 +120,7 @@ export const UserDetailContainer = () => {
                 </Alert>
             )}
 
-            {user && <UserInfoCard user={user} />}
+            {user && <UserInfoCard user={user} actions={followButton} />}
         </Stack>
     );
 };

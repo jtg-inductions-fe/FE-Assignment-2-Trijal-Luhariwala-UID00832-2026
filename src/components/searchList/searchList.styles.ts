@@ -1,33 +1,57 @@
-import { Link as RouterLink } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
-import { Avatar, Paper } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Avatar, Box, Typography } from '@mui/material';
+import { alpha, styled } from '@mui/material/styles';
 
 export const ResultsWrapper = styled('div')(({ theme }) => ({
     width: '100%',
-    maxWidth: theme.mixins.toRem(640),
-    marginInline: 'auto',
-    ...theme.mixins.flex('flex-start', 'stretch', 'column', theme.spacing(3)),
+    gap: theme.spacing(2),
+    ...theme.mixins.flex('flex-start', 'stretch', 'column'),
 }));
 
-export const ResultRow = styled(Paper)(({ theme }) => ({
-    padding: theme.spacing(3, 4),
+export const ListContainer = styled('div', {
+    shouldForwardProp: (prop) => prop !== 'isLoading',
+})<{ isLoading?: boolean }>(({ theme, isLoading }) => ({
+    position: 'relative',
+    gap: theme.spacing(2),
+    opacity: isLoading ? 0.6 : 1,
+    pointerEvents: isLoading ? 'none' : 'auto',
+    transition: theme.transitions.create('opacity'),
+    ...theme.mixins.flex('flex-start', 'stretch', 'column'),
+}));
+
+export const LoadingOverlay = styled('div')(({ theme }) => ({
+    position: 'absolute',
+    inset: 0,
+    zIndex: 1,
+    borderRadius: theme.shape.borderRadius,
+    backgroundColor: alpha(theme.palette.background.default, 0.35),
+    ...theme.mixins.flex('center', 'center'),
+}));
+
+export const ResultRow = styled(Link)(({ theme }) => ({
+    textDecoration: 'none',
+    color: theme.palette.text.primary,
     backgroundColor: theme.palette.background.paper,
     border: `${theme.mixins.toRem(1)} solid ${theme.palette.divider}`,
-    borderRadius: theme.spacing(2),
-    ...theme.mixins.flex('space-between', 'center', 'row', theme.spacing(3)),
+    borderRadius: theme.shape.borderRadius,
+    padding: theme.spacing(2, 3),
+    transition: theme.transitions.create(['border-color', 'background-color']),
+    ...theme.mixins.flex('space-between', 'center'),
     '&:hover': {
-        borderColor: theme.palette.secondary.main,
+        borderColor: theme.palette.primary.main,
+        backgroundColor: theme.palette.action.hover,
     },
-    '& svg': {
-        fontSize: theme.mixins.toRem(20),
-        color: theme.palette.text.secondary,
+    '&:focus-visible': {
+        outline: `${theme.mixins.toRem(2)} solid ${theme.palette.primary.main}`,
+        outlineOffset: theme.mixins.toRem(2),
     },
 }));
 
 export const UserGroup = styled('div')(({ theme }) => ({
+    gap: theme.spacing(2),
     minWidth: 0,
-    ...theme.mixins.flex('flex-start', 'center', 'row', theme.spacing(3)),
+    ...theme.mixins.flex('flex-start', 'center'),
 }));
 
 export const UserAvatar = styled(Avatar)(({ theme }) => ({
@@ -35,24 +59,22 @@ export const UserAvatar = styled(Avatar)(({ theme }) => ({
     height: theme.mixins.toRem(40),
 }));
 
-export const UsernameLink = styled(RouterLink)(({ theme }) => ({
-    color: theme.palette.secondary.main,
-    fontSize: theme.mixins.toRem(15),
-    fontWeight: 600,
-    textDecoration: 'none',
-    ...theme.mixins.lineClamp(1),
-    '&:hover': {
-        textDecoration: 'underline',
-    },
+export const UsernameText = styled(Typography)(({ theme }) => ({
+    fontWeight: theme.typography.fontWeightMedium,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
 }));
 
-export const StatusBox = styled('div')(({ theme }) => ({
-    paddingBlock: theme.spacing(8),
+export const StatusBox = styled(Box)(({ theme }) => ({
+    padding: theme.spacing(6, 2),
     textAlign: 'center',
-    ...theme.mixins.flex('center', 'center', 'column', theme.spacing(2)),
+    gap: theme.spacing(1),
+    ...theme.mixins.flex('center', 'center', 'column'),
 }));
 
 export const PaginationBar = styled('nav')(({ theme }) => ({
-    paddingTop: theme.spacing(2),
-    ...theme.mixins.flex('center', 'center', 'row', theme.spacing(4)),
+    marginTop: theme.spacing(2),
+    gap: theme.spacing(2),
+    ...theme.mixins.flex('space-between', 'center'),
 }));

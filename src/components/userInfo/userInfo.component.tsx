@@ -8,8 +8,6 @@ import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import { Typography } from '@mui/material';
 
-import type { User } from '@types';
-
 import {
     CardHeader,
     CardRoot,
@@ -22,12 +20,59 @@ import {
     StatsRow,
 } from './userInfo.styles';
 
+import type { User } from '@types';
+
+/**
+ * Props for the UserInfoCard component.
+ */
 export interface UserInfoCardProps {
     user: User;
     actions?: ReactNode;
 }
+
+const URL_SCHEME_REGEX = /^[a-zA-Z][a-zA-Z\d+-]*:/;
+
+/**
+ * Normalizes a user-provided URL to an http(s), `null` if empty or invalid.
+ */
+const getSafeHttpUrl = (value?: string | null): string | null => {
+    const trimmed = value?.trim();
+
+    if (!trimmed) {
+        return null;
+    }
+
+    const candidate = URL_SCHEME_REGEX.test(trimmed)
+        ? trimmed
+        : trimmed.startsWith('//')
+          ? `https:${trimmed}`
+          : `https://${trimmed}`;
+
+    try {
+        const parsed = new URL(candidate);
+        const isHttp =
+            parsed.protocol === 'http:' || parsed.protocol === 'https:';
+
+        if (!isHttp || !parsed.hostname.includes('.')) {
+            return null;
+        }
+
+        return parsed.href;
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Card displaying a GitHub user's info and metadata links.
+ *
+ * @param props - Component props.
+ * @param props.user - GitHub user profile data.
+ * @param props.actions - Optional header actions slot.
+ */
 export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
-    const blog = user.blog?.trim() ?? '';
+    const blogLabel = user.blog?.trim() ?? '';
+    const blogUrl = getSafeHttpUrl(blogLabel);
 
     return (
         <CardRoot elevation={0}>
@@ -108,13 +153,13 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
 
                 <MetaRow>
                     <LinkOutlinedIcon aria-hidden="true" />
-                    {blog ? (
+                    {blogUrl ? (
                         <MetaLink
-                            href={blog}
+                            href={blogUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                         >
-                            {blog}
+                            {blogLabel}
                         </MetaLink>
                     ) : (
                         <Typography variant="body2" color="text.secondary">

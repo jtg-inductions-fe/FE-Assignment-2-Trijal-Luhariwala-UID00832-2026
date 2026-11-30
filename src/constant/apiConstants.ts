@@ -15,6 +15,7 @@ export const API_ENDPOINTS = {
     AUTH_USER: '/user',
     USERS: '/users',
     SEARCH_USERS: '/search/users',
+    FOLLOWING: '/user/following',
 } as const;
 
 /**
@@ -28,6 +29,7 @@ export const APP_CONFIG = {
     SEARCH_RESULTS_PER_PAGE: 10,
     SUGGESTIONS_LIMIT: 8,
     SEARCH_DEBOUNCE_MS: 1000,
+    SEARCH_MAX_RESULTS: 1000,
 } as const;
 
 /**

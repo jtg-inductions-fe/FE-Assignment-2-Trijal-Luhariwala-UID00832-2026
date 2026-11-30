@@ -1,9 +1,8 @@
-export { Navbar } from './navbar';
 export type { NavbarProps } from './navbar';
-export { SearchBox } from './searchBox';
+export { Navbar } from './navbar';
 export type { SearchBoxProps } from './searchBox';
-export { SearchResultList } from './searchList';
+export { SearchBox } from './searchBox';
 export type { SearchResultListProps } from './searchList';
-export { UserInfoCard } from './userInfo';
+export { SearchResultList } from './searchList';
 export type { UserInfoCardProps } from './userInfo';
-export { NotFound } from './notFound';
+export { UserInfoCard } from './userInfo';
