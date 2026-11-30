@@ -10,6 +10,7 @@ export const AppRoutes = () => (
     <Routes>
         <Route element={<MainLayout />}>
             <Route path={ROUTES.HOME} element={<Home />} />
+            <Route path={ROUTES.LOGIN} element={<h1>Login Page</h1>} />
             <Route path={ROUTES.USER_DETAIL} element={<UserDetail />} />
 
             <Route element={<ProtectedRoute />}>
