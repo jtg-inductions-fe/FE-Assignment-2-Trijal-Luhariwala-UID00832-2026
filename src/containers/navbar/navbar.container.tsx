@@ -1,16 +1,23 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 import { Navbar } from '@components';
 import { ROUTES } from '@constant';
-import { logout, useAppDispatch, useAuth } from '@store';
+import { clearLoggingOut, logout, useAppDispatch, useAuth } from '@store';
 
 export const NavbarContainer = () => {
     const [mobileOpen, setMobileOpen] = useState(false);
+    const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoggingOut } = useAuth();
+
+    useEffect(() => {
+        if (isLoggingOut && location.pathname === ROUTES.HOME) {
+            dispatch(clearLoggingOut());
+        }
+    }, [dispatch, isLoggingOut, location.pathname]);
 
     const handleOpenDrawer = () => {
         setMobileOpen(true);
@@ -21,10 +28,8 @@ export const NavbarContainer = () => {
     };
 
     const handleLogout = () => {
+        dispatch(logout());
         void navigate(ROUTES.HOME, { replace: true });
-        setTimeout(() => {
-            dispatch(logout());
-        }, 0);
     };
 
     return (

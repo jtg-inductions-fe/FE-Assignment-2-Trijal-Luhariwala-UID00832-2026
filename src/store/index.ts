@@ -2,7 +2,12 @@ import { STORAGE_KEYS } from '@constant';
 import { configureStore, createListenerMiddleware } from '@reduxjs/toolkit';
 import { setUnauthorizedHandler } from '@services';
 
-import { authReducer, logout, setCredentials } from './slices/authSlice';
+import {
+    authReducer,
+    clearLoggingOut,
+    logout,
+    setCredentials,
+} from './slices/authSlice';
 
 const authListenerMiddleware = createListenerMiddleware();
 
@@ -40,10 +45,11 @@ setUnauthorizedHandler(() => {
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
-export { logout, setCredentials };
+export { logout, setCredentials, clearLoggingOut };
 export {
     selectAuthToken,
     selectAuthUser,
     selectIsAuthenticated,
+    selectIsLoggingOut,
 } from './selectors/authSelector';
 export { useAppDispatch, useAppSelector, useAuth } from './hooks';

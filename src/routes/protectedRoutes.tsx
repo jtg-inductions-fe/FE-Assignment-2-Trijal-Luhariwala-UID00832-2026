@@ -5,9 +5,12 @@ import { useAuth } from '@store';
 
 export const ProtectedRoute = () => {
     const location = useLocation();
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isLoggingOut } = useAuth();
 
     if (!isAuthenticated) {
+        if (isLoggingOut) {
+            return null;
+        }
         return (
             <Navigate to={ROUTES.LOGIN} state={{ from: location }} replace />
         );

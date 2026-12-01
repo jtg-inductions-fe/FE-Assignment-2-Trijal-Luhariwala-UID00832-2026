@@ -13,7 +13,7 @@ interface NavContentProps {
     fullWidthAction?: boolean;
 }
 
-export const NavContent = ({
+export const NavbarContent = ({
     navItems,
     isAuthenticated,
     onLogout,

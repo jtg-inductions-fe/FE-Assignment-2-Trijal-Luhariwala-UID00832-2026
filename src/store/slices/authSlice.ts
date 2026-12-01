@@ -5,8 +5,10 @@ import type { User } from '@types';
 export interface AuthState {
     token: string | null;
     user: User | null;
+    isLoggingOut: boolean;
 }
-
+// Assignment requirement: keep PAT and user info in localStorage since this is a frontend-only app.
+// In production, storing session tokens in an HttpOnly, Secure cookie is preferred for protection against XSS attacks which might make user PAT visible to other sites.
 const readStoredUser = (): User | null => {
     const rawUser = localStorage.getItem(STORAGE_KEYS.AUTH_USER);
     if (!rawUser) {
@@ -24,6 +26,7 @@ const readStoredUser = (): User | null => {
 const initialState: AuthState = {
     token: localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN),
     user: readStoredUser(),
+    isLoggingOut: false,
 };
 
 interface CredentialsPayload {
@@ -38,13 +41,18 @@ const authSlice = createSlice({
         setCredentials: (state, action: PayloadAction<CredentialsPayload>) => {
             state.token = action.payload.token;
             state.user = action.payload.user;
+            state.isLoggingOut = false;
         },
         logout: (state) => {
             state.token = null;
             state.user = null;
+            state.isLoggingOut = true;
+        },
+        clearLoggingOut: (state) => {
+            state.isLoggingOut = false;
         },
     },
 });
 
-export const { setCredentials, logout } = authSlice.actions;
+export const { setCredentials, logout, clearLoggingOut } = authSlice.actions;
 export const authReducer = authSlice.reducer;

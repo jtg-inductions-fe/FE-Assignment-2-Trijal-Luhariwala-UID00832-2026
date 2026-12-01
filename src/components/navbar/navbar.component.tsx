@@ -15,7 +15,7 @@ import {
     StyledAppBar,
     StyledToolbar,
 } from './navbar.styles';
-import { NavContent } from './navbarContent.component';
+import { NavbarContent } from './navbarContent.component';
 
 const MOBILE_NAV_ID = 'mobile-navigation-drawer';
 
@@ -60,7 +60,7 @@ export const Navbar = ({
                     </BrandGroup>
 
                     <DesktopNav aria-label="Main navigation">
-                        <NavContent
+                        <NavbarContent
                             navItems={navItems}
                             isAuthenticated={isAuthenticated}
                             onLogout={onLogout}
@@ -91,7 +91,7 @@ export const Navbar = ({
                 </DrawerHeader>
 
                 <DrawerNav aria-label="Mobile navigation" id={MOBILE_NAV_ID}>
-                    <NavContent
+                    <NavbarContent
                         navItems={navItems}
                         isAuthenticated={isAuthenticated}
                         onLogout={onLogout}
