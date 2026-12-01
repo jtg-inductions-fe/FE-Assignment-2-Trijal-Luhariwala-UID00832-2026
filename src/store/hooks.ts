@@ -1,6 +1,20 @@
 import { useDispatch, useSelector } from 'react-redux';
 
 import type { AppDispatch, RootState } from './index';
+import {
+    selectAuthToken,
+    selectAuthUser,
+    selectIsAuthenticated,
+    selectIsLoggingOut,
+} from './selectors/authSelector';
 
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>();
 export const useAppSelector = useSelector.withTypes<RootState>();
+
+export const useAuth = () => {
+    const isAuthenticated = useAppSelector(selectIsAuthenticated);
+    const user = useAppSelector(selectAuthUser);
+    const token = useAppSelector(selectAuthToken);
+    const isLoggingOut = useAppSelector(selectIsLoggingOut);
+    return { isAuthenticated, user, token, isLoggingOut };
+};
