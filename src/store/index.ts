@@ -18,6 +18,8 @@ import {
     userReducer,
 } from './slices/userSlice';
 
+// Assignment requirement: keep PAT and user info in localStorage since this is a frontend-only app.
+// In production, storing session tokens in an HttpOnly, Secure cookie is preferred for protection against XSS attacks which might make user PAT visible to other sites.
 const authListenerMiddleware = createListenerMiddleware();
 
 authListenerMiddleware.startListening({
@@ -56,6 +58,7 @@ export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 export {
+    clearLoggingOut,
     clearSearch,
     clearUserDetail,
     fetchUserDetail,
