@@ -1,4 +1,4 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 
 import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
@@ -11,6 +11,7 @@ export interface SearchBoxProps {
     onChange: (value: string) => void;
     onClear: () => void;
     placeholder?: string;
+    onSubmit?: () => void;
 }
 
 export const SearchBox = ({
@@ -18,13 +19,18 @@ export const SearchBox = ({
     onChange,
     onClear,
     placeholder = 'Search GitHub users...',
+    onSubmit,
 }: SearchBoxProps) => {
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         onChange(event.target.value);
     };
 
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        onSubmit?.();
+    };
     return (
-        <SearchWrapper role="search">
+        <SearchWrapper role="search" onSubmit={handleSubmit}>
             <SearchInput
                 value={value}
                 onChange={handleChange}

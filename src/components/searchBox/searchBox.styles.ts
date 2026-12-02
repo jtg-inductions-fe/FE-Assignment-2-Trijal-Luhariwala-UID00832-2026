@@ -1,7 +1,7 @@
 import { OutlinedInput } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-export const SearchWrapper = styled('div')(({ theme }) => ({
+export const SearchWrapper = styled('form')(({ theme }) => ({
     width: '100%',
     maxWidth: theme.mixins.toRem(640),
     marginInline: 'auto',

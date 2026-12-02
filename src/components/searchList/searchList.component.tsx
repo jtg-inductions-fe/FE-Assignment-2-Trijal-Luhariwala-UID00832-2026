@@ -44,7 +44,7 @@ export const SearchResultList = ({
     if (isLoading && users.length === 0) {
         return (
             <ResultsWrapper>
-                <StatusBox>
+                <StatusBox role="status" aria-label="Loading users">
                     <CircularProgress color="secondary" />
                 </StatusBox>
             </ResultsWrapper>
@@ -58,7 +58,7 @@ export const SearchResultList = ({
     if (users.length === 0) {
         return (
             <ResultsWrapper>
-                <StatusBox>
+                <StatusBox role="status">
                     <Typography variant="subtitle1">
                         No users found for &ldquo;{query}&rdquo;
                     </Typography>
@@ -75,15 +75,14 @@ export const SearchResultList = ({
 
     return (
         <ResultsWrapper>
-            <Typography variant="body2" color="text.secondary">
-                Page {currentPage} of {totalPages} &middot;{' '}
+            <Typography variant="body2" color="text.secondary" role="status">
                 {accessibleCount.toLocaleString()}
                 {isCapped ? '+' : ''} {accessibleCount === 1 ? 'user' : 'users'}
             </Typography>
 
             <ListContainer isLoading={isLoading} aria-busy={isLoading}>
                 {isLoading && (
-                    <LoadingOverlay>
+                    <LoadingOverlay role="status" aria-label="Loading page">
                         <CircularProgress color="secondary" />
                     </LoadingOverlay>
                 )}

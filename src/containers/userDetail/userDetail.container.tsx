@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
@@ -17,13 +17,17 @@ import {
     useAuth,
 } from '@store';
 
+/**
+ * Container displaying a Github user's profile..
+ */
 export const UserDetailContainer = () => {
     const { username } = useParams<{ username: string }>();
+    const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
 
     const { isAuthenticated, user: authUser } = useAuth();
-    const { user, isFollowing, isLoading, isFollowLoading, error } =
+    const { user, isFollowing, isLoading, isFollowLoading, isNotFound, error } =
         useAppSelector(selectUserDetail);
 
     const isOwnProfile = Boolean(
@@ -38,25 +42,21 @@ export const UserDetailContainer = () => {
             return;
         }
 
-        void dispatch(
+        const request = dispatch(
             fetchUserDetail({
                 username,
                 checkFollow: canFollow,
             }),
         );
+
+        return () => {
+            request.abort();
+            dispatch(clearUserDetail());
+        };
     }, [canFollow, dispatch, username]);
 
-    useEffect(
-        () => () => {
-            dispatch(clearUserDetail());
-        },
-        [dispatch, username],
-    );
-
     const handleBack = () => {
-        const historyState = window.history.state as { idx?: number } | null;
-
-        if ((historyState?.idx ?? 0) > 0) {
+        if (location.key !== 'default') {
             void navigate(-1);
             return;
         }
@@ -64,11 +64,18 @@ export const UserDetailContainer = () => {
         void navigate(ROUTES.HOME, { replace: true });
     };
 
-    const showLoader = !user && (isLoading || (Boolean(username) && !error));
+    const showLoader =
+        !user && (isLoading || (Boolean(username) && !error && !isNotFound));
 
     if (showLoader) {
         return (
-            <Stack flex={1} alignItems="center" justifyContent="center">
+            <Stack
+                flex={1}
+                alignItems="center"
+                justifyContent="center"
+                role="status"
+                aria-label="Loading user profile"
+            >
                 <CircularProgress color="secondary" />
             </Stack>
         );

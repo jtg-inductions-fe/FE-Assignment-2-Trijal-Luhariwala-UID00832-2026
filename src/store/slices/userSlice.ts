@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
 import { ERROR_MESSAGES } from '@constant';
 import {
+    ApiError,
     checkIsFollowing,
     followUser,
     getUserByUsername,
@@ -28,6 +29,8 @@ export interface UserState {
         isLoading: boolean;
         isFollowLoading: boolean;
         error: string | null;
+        currentRequestId: string | null;
+        isNotFound: boolean;
     };
 }
 
@@ -48,11 +51,18 @@ const initialState: UserState = {
         isLoading: false,
         isFollowLoading: false,
         error: null,
+        currentRequestId: null,
+        isNotFound: false,
     },
 };
 
+interface RejectValue {
+    message: string;
+    isNotFound: boolean;
+}
+
 const getError = (err: unknown): string =>
-    err instanceof Error ? err.message : ERROR_MESSAGES.GENERIC;
+    err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC;
 
 export const searchGitHubUsers = createAsyncThunk<
     SearchUsersResponse,
@@ -75,18 +85,25 @@ export const searchGitHubUsers = createAsyncThunk<
 export const fetchUserDetail = createAsyncThunk<
     { user: User; isFollowing: boolean },
     { username: string; checkFollow: boolean },
-    { rejectValue: string }
+    { rejectValue: RejectValue }
 >(
     'user/fetchDetail',
-    async ({ username, checkFollow }, { rejectWithValue }) => {
+    async ({ username, checkFollow }, { signal, rejectWithValue }) => {
         try {
             const [user, isFollowing] = await Promise.all([
-                getUserByUsername(username),
-                checkFollow ? checkIsFollowing(username) : false,
+                getUserByUsername(username, signal),
+                checkFollow ? checkIsFollowing(username, signal) : false,
             ]);
             return { user, isFollowing };
         } catch (err) {
-            return rejectWithValue(getError(err));
+            if (signal.aborted) {
+                throw err;
+            }
+            const isNotFound = err instanceof ApiError && err.status === 404;
+            return rejectWithValue({
+                message: getError(err),
+                isNotFound,
+            });
         }
     },
 );
@@ -110,6 +127,9 @@ export const toggleFollowUser = createAsyncThunk<
         }
     },
 );
+
+const isActiveDetailUser = (user: User | null, username: string): boolean =>
+    user !== null && user.login.toLowerCase() === username.toLowerCase();
 
 const userSlice = createSlice({
     name: 'user',
@@ -152,32 +172,69 @@ const userSlice = createSlice({
                         action.payload ?? ERROR_MESSAGES.GENERIC;
                 }
             })
-            .addCase(fetchUserDetail.pending, (state) => {
+            .addCase(fetchUserDetail.pending, (state, action) => {
+                state.detail.currentRequestId = action.meta.requestId;
+                state.detail.isFollowLoading = false;
                 state.detail.isLoading = true;
                 state.detail.error = null;
             })
-            .addCase(fetchUserDetail.fulfilled, (state, { payload }) => {
-                state.detail.user = payload.user;
-                state.detail.isFollowing = payload.isFollowing;
+            .addCase(fetchUserDetail.fulfilled, (state, action) => {
+                if (state.detail.currentRequestId !== action.meta.requestId) {
+                    return;
+                }
+                state.detail.currentRequestId = null;
+                state.detail.user = action.payload.user;
+                state.detail.isFollowing = action.payload.isFollowing;
                 state.detail.isLoading = false;
             })
             .addCase(fetchUserDetail.rejected, (state, action) => {
-                state.detail.user = null;
+                if (state.detail.currentRequestId !== action.meta.requestId) {
+                    return;
+                }
+                state.detail.currentRequestId = null;
                 state.detail.isLoading = false;
-                state.detail.error = action.payload ?? ERROR_MESSAGES.GENERIC;
+                if (!action.meta.aborted) {
+                    const isNotFound = action.payload?.isNotFound ?? false;
+                    state.detail.user = null;
+                    state.detail.isNotFound = isNotFound;
+                    state.detail.error = isNotFound
+                        ? null
+                        : (action.payload?.message ?? ERROR_MESSAGES.GENERIC);
+                }
             })
             .addCase(toggleFollowUser.pending, (state) => {
                 state.detail.isFollowLoading = true;
                 state.detail.error = null;
             })
-            .addCase(toggleFollowUser.fulfilled, (state, { payload }) => {
+            .addCase(toggleFollowUser.fulfilled, (state, action) => {
+                if (
+                    !isActiveDetailUser(
+                        state.detail.user,
+                        action.meta.arg.username,
+                    )
+                ) {
+                    return;
+                }
+
                 state.detail.isFollowLoading = false;
-                state.detail.isFollowing = payload;
+                state.detail.isFollowing = action.payload;
+
                 if (state.detail.user) {
-                    state.detail.user.followers += payload ? 1 : -1;
+                    state.detail.user.followers = Math.max(
+                        0,
+                        state.detail.user.followers + (action.payload ? 1 : -1),
+                    );
                 }
             })
             .addCase(toggleFollowUser.rejected, (state, action) => {
+                if (
+                    !isActiveDetailUser(
+                        state.detail.user,
+                        action.meta.arg.username,
+                    )
+                ) {
+                    return;
+                }
                 state.detail.isFollowLoading = false;
                 state.detail.error = action.payload ?? ERROR_MESSAGES.GENERIC;
             });

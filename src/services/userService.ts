@@ -45,17 +45,25 @@ export const searchUsers = async (
     return mapGitHubSearchUsers(data);
 };
 
-export const getUserByUsername = async (username: string): Promise<User> => {
+export const getUserByUsername = async (
+    username: string,
+    signal?: AbortSignal,
+): Promise<User> => {
     const { data } = await apiClient.get<GitHubUserResponse>(
         `${API_ENDPOINTS.USERS}/${encodeURIComponent(username)}`,
+        { signal },
     );
     return mapGitHubUser(data);
 };
 
-export const checkIsFollowing = async (username: string): Promise<boolean> => {
+export const checkIsFollowing = async (
+    username: string,
+    signal?: AbortSignal,
+): Promise<boolean> => {
     try {
         await apiClient.get(
             `${API_ENDPOINTS.FOLLOWING}/${encodeURIComponent(username)}`,
+            { signal },
         );
         return true;
     } catch (error) {
