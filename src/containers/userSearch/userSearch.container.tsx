@@ -1,6 +1,6 @@
 import { Alert, Stack, Typography } from '@mui/material';
 
-import { SearchBox, SearchResultList } from '@components';
+import { SearchBox, UserList } from '@components';
 import { APP_CONFIG } from '@constant';
 import { useUserSearch } from '@hooks';
 
@@ -28,6 +28,10 @@ export const UserSearchContainer = () => {
         handleSubmit,
         handlePageChange,
     } = useUserSearch();
+
+    const accessibleCount = Math.min(totalCount, APP_CONFIG.SEARCH_MAX_RESULTS);
+    const isCapped = totalCount > APP_CONFIG.SEARCH_MAX_RESULTS;
+    const headerText = `Page ${currentPage} of ${totalPages} · ${accessibleCount.toLocaleString()}${isCapped ? '+' : ''} ${accessibleCount === 1 ? 'user' : 'users'}`;
 
     return (
         <Stack
@@ -62,17 +66,20 @@ export const UserSearchContainer = () => {
                 </Alert>
             )}
 
-            <SearchResultList
-                users={items}
-                totalCount={totalCount}
-                query={query}
-                isLoading={isLoading}
-                hasSearched={hasSearched}
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPrevPage={() => handlePageChange(currentPage - 1)}
-                onNextPage={() => handlePageChange(currentPage + 1)}
-            />
+            {(isLoading || hasSearched) && (
+                <UserList
+                    users={items}
+                    isLoading={isLoading}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    headerText={headerText}
+                    emptyTitle={`No users found for "${query}"`}
+                    emptySubtitle="Try a different username."
+                    paginationLabel="Search results pagination"
+                    onPrevPage={() => handlePageChange(currentPage - 1)}
+                    onNextPage={() => handlePageChange(currentPage + 1)}
+                />
+            )}
         </Stack>
     );
 };

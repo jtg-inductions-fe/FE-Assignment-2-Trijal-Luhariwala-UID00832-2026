@@ -1,3 +1,5 @@
+import { Link as RouterLink } from 'react-router-dom';
+
 import { Avatar, Link, Paper } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
@@ -83,5 +85,24 @@ export const MetaLink = styled(Link)(({ theme }) => ({
     wordBreak: 'break-all',
     '&:hover': {
         textDecoration: 'underline',
+    },
+}));
+
+export const StatLink = styled(RouterLink)(({ theme }) => ({
+    gap: theme.spacing(1),
+    color: theme.palette.text.primary,
+    textDecoration: 'none',
+    borderRadius: theme.shape.borderRadius,
+    transition: theme.transitions.create('color'),
+    ...theme.mixins.flex('flex-start', 'center'),
+    '&:hover': {
+        color: theme.palette.primary.main,
+        '& .MuiTypography-root': {
+            color: theme.palette.primary.main,
+        },
+    },
+    '&:focus-visible': {
+        outline: `${theme.mixins.toRem(2)} solid ${theme.palette.primary.main}`,
+        outlineOffset: theme.mixins.toRem(2),
     },
 }));

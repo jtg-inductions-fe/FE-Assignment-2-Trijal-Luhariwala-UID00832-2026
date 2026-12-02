@@ -18,6 +18,7 @@ import {
     MetaRow,
     ProfileAvatar,
     StatItem,
+    StatLink,
     StatsRow,
 } from './userInfo.styles';
 import { UserInfoCardProps } from './userInfo.types';
@@ -28,9 +29,24 @@ import { UserInfoCardProps } from './userInfo.types';
  * @param props.user - GitHub user profile data.
  * @param props.actions - Optional header actions slot.
  */
-export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
+export const UserInfoCard = ({
+    user,
+    actions,
+    followersLink,
+}: UserInfoCardProps) => {
     const blogLabel = user.blog?.trim() ?? '';
     const blogUrl = getSafeHttpUrl(blogLabel);
+    const followersContent = (
+        <>
+            <PeopleOutlineIcon aria-hidden="true" />
+            <Typography variant="subtitle1">
+                {user.followers.toLocaleString()}
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+                Followers
+            </Typography>
+        </>
+    );
 
     return (
         <CardRoot elevation={0}>
@@ -55,15 +71,11 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
             {user.bio && <Typography variant="body1">{user.bio}</Typography>}
 
             <StatsRow>
-                <StatItem>
-                    <PeopleOutlineIcon aria-hidden="true" />
-                    <Typography variant="subtitle1">
-                        {user.followers.toLocaleString()}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Followers
-                    </Typography>
-                </StatItem>
+                {followersLink ? (
+                    <StatLink to={followersLink}>{followersContent}</StatLink>
+                ) : (
+                    <StatItem>{followersContent}</StatItem>
+                )}
 
                 <StatItem>
                     <Typography variant="subtitle1">

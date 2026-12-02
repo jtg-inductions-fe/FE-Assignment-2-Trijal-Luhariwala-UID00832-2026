@@ -26,12 +26,14 @@ export const mapGitHubSearchUsers = (
     res: GitHubSearchUsersResponse,
 ): SearchUsersResponse => ({
     totalCount: res.total_count,
-    items: res.items.map(
-        (item): SearchUserItem => ({
-            id: item.id,
-            login: item.login,
-            avatarUrl: item.avatar_url,
-            profileUrl: item.html_url,
-        }),
-    ),
+    items: res.items.map(mapGitHubSearchUser),
+});
+
+export const mapGitHubSearchUser = (
+    item: GitHubSearchUserItem,
+): SearchUserItem => ({
+    id: item.id,
+    login: item.login,
+    avatarUrl: item.avatar_url,
+    profileUrl: item.html_url,
 });

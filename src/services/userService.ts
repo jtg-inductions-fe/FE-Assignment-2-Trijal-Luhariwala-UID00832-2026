@@ -7,8 +7,6 @@ import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
 import type {
     GitHubSearchUsersResponse,
     GitHubUserResponse,
-    SearchUsersResponse,
-    User,
 } from '@types';
 
 export const searchUsers = async (
@@ -75,4 +73,46 @@ export const unfollowUser = async (username: string): Promise<void> => {
     await apiClient.delete(
         `${API_ENDPOINTS.FOLLOWING}/${encodeURIComponent(username)}`,
     );
+};
+
+const parseLastPage = (
+    linkHeader: string | undefined,
+    currentPage: number,
+): number => {
+    if (!linkHeader) {
+        return currentPage;
+    }
+
+    const lastMatch = linkHeader.match(/[?&]page=(\d+)[^>]*>;\s*rel="last"/);
+    return lastMatch ? Number(lastMatch[1]) : currentPage;
+};
+
+export interface PaginatedUsersResponse {
+    items: SearchUserItem[];
+    totalPages: number;
+}
+
+/**
+ * Fetches list of followers for the authenticated user.
+ * @param page
+ */
+export const getCurrentUserFollowers = async (
+    page = 1,
+): Promise<PaginatedUsersResponse> => {
+    const response = await apiClient.get<GitHubSearchUserItem[]>(
+        API_ENDPOINTS.USER_FOLLOWERS,
+        {
+            params: {
+                per_page: APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
+                page,
+            },
+        },
+    );
+
+    const linkHeader = response.headers.link as string | undefined;
+
+    return {
+        items: response.data.map(mapGitHubSearchUser),
+        totalPages: parseLastPage(linkHeader, page),
+    };
 };
