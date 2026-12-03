@@ -13,7 +13,7 @@ import {
 } from '@store';
 import { parsePageParam } from '@utils';
 
-import { useDebouncedValue } from './useDebounce';
+import { useDebouncedValue } from './useDebouncedValue';
 
 /**
  * Manages Github user search state, query params, and pagination.

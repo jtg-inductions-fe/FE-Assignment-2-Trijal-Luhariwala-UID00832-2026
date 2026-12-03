@@ -17,7 +17,8 @@ import {
     useAuth,
 } from '@store';
 
-import { NOT_FOUND } from './userInfo.constants';
+import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
+
 /**
  * Container displaying a GitHub user's profile.
  */
@@ -75,7 +76,7 @@ export const UserInfoContainer = () => {
                 alignItems="center"
                 justifyContent="center"
                 role="status"
-                aria-label="Loading user profile"
+                aria-label={USER_INFO_ARIA.LOADING}
             >
                 <CircularProgress color="secondary" />
             </Stack>
@@ -97,7 +98,7 @@ export const UserInfoContainer = () => {
                     )
                 }
             >
-                {isFollowing ? 'Unfollow' : 'Follow'}
+                {isFollowing ? USER_ACTIONS.UNFOLLOW : USER_ACTIONS.FOLLOW}
             </Button>
         ) : undefined;
 
@@ -109,7 +110,7 @@ export const UserInfoContainer = () => {
             width="100%"
             mx="auto"
             sx={({ mixins }) => ({ maxWidth: mixins.toRem(720) })}
-            aria-label="User profile"
+            aria-label={USER_INFO_ARIA.PROFILE}
         >
             <Stack direction="row" alignItems="center">
                 <Button
@@ -118,14 +119,14 @@ export const UserInfoContainer = () => {
                     startIcon={<ArrowBackIcon />}
                     onClick={handleBack}
                 >
-                    Back
+                    {USER_ACTIONS.BACK}
                 </Button>
             </Stack>
 
             {(!username || isNotFound) && (
                 <NotFoundState
-                    title={NOT_FOUND.title}
-                    description={NOT_FOUND.description}
+                    title={NOT_FOUND.TITLE}
+                    description={NOT_FOUND.DESCRIPTION}
                 />
             )}
 

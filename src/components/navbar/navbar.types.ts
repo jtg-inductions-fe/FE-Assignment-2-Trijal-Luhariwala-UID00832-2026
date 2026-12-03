@@ -1,14 +1,11 @@
+import type { NavItem } from '@types';
+
 export interface NavbarProps {
     isAuthenticated: boolean;
     mobileOpen: boolean;
     onOpenDrawer: () => void;
     onCloseDrawer: () => void;
     onLogout: () => void;
-}
-
-export interface NavItem {
-    label: string;
-    path: string;
 }
 
 export interface NavContentProps {

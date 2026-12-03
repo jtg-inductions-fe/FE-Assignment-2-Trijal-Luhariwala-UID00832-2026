@@ -1,2 +1,2 @@
-export { useDebouncedValue } from './useDebounce';
-export { useUserSearch } from './useSearch';
+export { useDebouncedValue } from './useDebouncedValue';
+export { useUserSearch } from './useUserSearch';

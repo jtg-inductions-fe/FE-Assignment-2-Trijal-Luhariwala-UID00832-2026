@@ -1,4 +1,5 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
+import { cleanUsernameQuery } from '@utils';
 
 import { apiClient, ApiError } from './apiClient';
 import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
@@ -9,16 +10,6 @@ import type {
     SearchUsersResponse,
     User,
 } from '@types';
-
-/**
- * Strips GitHub search string while preserving valid username.
- */
-const cleanUsernameQuery = (query: string): string =>
-    query
-        .replace(/[:"]/g, ' ')
-        .replace(/(^|\s)-+/g, '$1')
-        .replace(/\s+/g, ' ')
-        .trim();
 
 export const searchUsers = async (
     query: string,

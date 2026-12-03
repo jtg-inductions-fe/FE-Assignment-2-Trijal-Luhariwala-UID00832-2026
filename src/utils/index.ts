@@ -1,2 +1,2 @@
 export { getSafeHttpUrl } from './normalizeUrls';
-export { parsePageParam } from './pagination';
+export { cleanUsernameQuery, parsePageParam } from './search.utils';

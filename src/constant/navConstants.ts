@@ -1,6 +1,6 @@
-import { type NavItem } from '@components';
-
 import { ROUTES } from './routeConstants';
+
+import type { NavItem } from '@types';
 
 export const BASE_NAV_ITEMS: readonly NavItem[] = [
     { label: 'Search', path: ROUTES.HOME },
