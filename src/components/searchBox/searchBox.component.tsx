@@ -4,21 +4,15 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { IconButton, InputAdornment } from '@mui/material';
 
+import { SEARCH_BOX_PLACEHOLDER, SEARCHBOX_ARIA } from './searchBox.constants';
 import { SearchInput, SearchWrapper } from './searchBox.styles';
-
-export interface SearchBoxProps {
-    value: string;
-    onChange: (value: string) => void;
-    onClear: () => void;
-    placeholder?: string;
-    onSubmit?: () => void;
-}
+import type { SearchBoxProps } from './searchBox.types';
 
 export const SearchBox = ({
     value,
     onChange,
     onClear,
-    placeholder = 'Search GitHub users...',
+    placeholder = SEARCH_BOX_PLACEHOLDER,
     onSubmit,
 }: SearchBoxProps) => {
     const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +30,7 @@ export const SearchBox = ({
                 value={value}
                 onChange={handleChange}
                 placeholder={placeholder}
-                inputProps={{ 'aria-label': 'Search GitHub users' }}
+                inputProps={{ 'aria-label': SEARCHBOX_ARIA.INPUT }}
                 startAdornment={
                     <InputAdornment position="start">
                         <SearchIcon />
@@ -47,7 +41,7 @@ export const SearchBox = ({
                         <InputAdornment position="end">
                             <IconButton
                                 onClick={onClear}
-                                aria-label="Clear search"
+                                aria-label={SEARCHBOX_ARIA.CLEAR}
                                 size="small"
                             >
                                 <CloseIcon />

@@ -1,14 +1,14 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
 
 import { apiClient, ApiError } from './apiClient';
-import {
-    type GitHubSearchUsersResponse,
-    type GitHubUserResponse,
-    mapGitHubSearchUsers,
-    mapGitHubUser,
-} from './userMapper';
+import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
 
-import type { SearchUsersResponse, User } from '@types';
+import type {
+    GitHubSearchUsersResponse,
+    GitHubUserResponse,
+    SearchUsersResponse,
+    User,
+} from '@types';
 
 /**
  * Strips GitHub search string while preserving valid username.

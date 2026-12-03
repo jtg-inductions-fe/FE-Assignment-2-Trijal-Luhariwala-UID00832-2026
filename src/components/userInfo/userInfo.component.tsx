@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
@@ -8,6 +6,9 @@ import OpenInNewOutlinedIcon from '@mui/icons-material/OpenInNewOutlined';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import { Typography } from '@mui/material';
 
+import { getSafeHttpUrl } from '@utils';
+
+import { MISSING_DETAIL_TEXT } from './userInfo.constants';
 import {
     CardHeader,
     CardRoot,
@@ -19,21 +20,10 @@ import {
     StatItem,
     StatsRow,
 } from './userInfo.styles';
-import { getSafeHttpUrl } from './userInfo.utils';
-
-import type { User } from '@types';
-
-/**
- * Props for the UserInfoCard component.
- */
-export interface UserInfoCardProps {
-    user: User;
-    actions?: ReactNode;
-}
+import { UserInfoCardProps } from './userInfo.types';
 
 /**
  * Card displaying a GitHub user's info and metadata links.
- *
  * @param props - Component props.
  * @param props.user - GitHub user profile data.
  * @param props.actions - Optional header actions slot.
@@ -104,7 +94,7 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                             user.location ? 'text.primary' : 'text.secondary'
                         }
                     >
-                        {user.location ?? 'Not specified'}
+                        {user.location ?? MISSING_DETAIL_TEXT}
                     </Typography>
                 </MetaRow>
 
@@ -131,7 +121,7 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                         </MetaLink>
                     ) : (
                         <Typography variant="body2" color="text.secondary">
-                            Not provided
+                            {MISSING_DETAIL_TEXT}
                         </Typography>
                     )}
                 </MetaRow>
@@ -144,7 +134,7 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                         </MetaLink>
                     ) : (
                         <Typography variant="body2" color="text.secondary">
-                            Not public
+                            {MISSING_DETAIL_TEXT}
                         </Typography>
                     )}
                 </MetaRow>

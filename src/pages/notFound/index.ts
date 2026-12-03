@@ -1,1 +1,1 @@
-export { NotFound } from './notFound.component';
+export { NotFound } from './notFound';

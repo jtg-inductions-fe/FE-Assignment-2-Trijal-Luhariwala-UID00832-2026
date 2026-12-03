@@ -17,10 +17,11 @@ import {
     useAuth,
 } from '@store';
 
+import { NOT_FOUND } from './userInfo.constants';
 /**
  * Container displaying a GitHub user's profile.
  */
-export const UserDetailContainer = () => {
+export const UserInfoContainer = () => {
     const { username } = useParams<{ username: string }>();
     const location = useLocation();
     const navigate = useNavigate();
@@ -123,12 +124,8 @@ export const UserDetailContainer = () => {
 
             {(!username || isNotFound) && (
                 <NotFoundState
-                    title="User not found"
-                    description={
-                        username
-                            ? `We couldn't find a GitHub user named "${username}".`
-                            : "We couldn't find that GitHub user."
-                    }
+                    title={NOT_FOUND.title}
+                    description={NOT_FOUND.description}
                 />
             )}
 

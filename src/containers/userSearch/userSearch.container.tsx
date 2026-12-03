@@ -2,7 +2,7 @@ import { Alert, Stack, Typography } from '@mui/material';
 
 import { SearchBox, SearchResultList } from '@components';
 import { APP_CONFIG } from '@constant';
-import { useUserSearch } from '@store';
+import { useUserSearch } from '@hooks';
 
 /**
  * Container for Github user search with search box and results list.

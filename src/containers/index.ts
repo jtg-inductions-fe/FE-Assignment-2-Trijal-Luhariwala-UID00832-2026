@@ -1,3 +1,3 @@
 export { NavbarContainer } from './navbar';
-export { UserDetailContainer } from './userDetail';
+export { UserInfoContainer } from './userInfo';
 export { UserSearchContainer } from './userSearch';

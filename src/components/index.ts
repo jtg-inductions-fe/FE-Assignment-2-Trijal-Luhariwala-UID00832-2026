@@ -1,4 +1,4 @@
-export type { NavbarProps } from './navbar';
+export type { NavbarProps, NavContentProps, NavItem } from './navbar';
 export { Navbar } from './navbar';
 export type { NotFoundStateProps } from './notFoundState';
 export { NotFoundState } from './notFoundState';

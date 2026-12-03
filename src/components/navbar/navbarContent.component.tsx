@@ -1,17 +1,9 @@
 import { Link } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
-import { type NavItem } from '@types';
 
 import { AuthActionButton, StyledNavLink } from './navbar.styles';
-
-interface NavContentProps {
-    navItems: readonly NavItem[];
-    isAuthenticated: boolean;
-    onLogout: () => void;
-    onItemClick?: () => void;
-    fullWidthAction?: boolean;
-}
+import type { NavContentProps } from './navbar.types';
 
 export const NavbarContent = ({
     navItems,

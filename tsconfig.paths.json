@@ -11,7 +11,9 @@
             "@routes": ["./src/routes/index"],
             "@types": ["./src/types/index"],
             "@pages": ["./src/pages/index"],
-            "@layouts": ["./src/layouts/index"]
+            "@layouts": ["./src/layouts/index"],
+            "@utils": ["./src/utils/index"],
+            "@hooks": ["./src/hooks/index"]
         }
     }
 }

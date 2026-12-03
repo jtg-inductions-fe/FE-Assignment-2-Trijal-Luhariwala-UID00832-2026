@@ -15,20 +15,7 @@ import {
     UserGroup,
     UsernameText,
 } from './searchList.styles';
-
-import type { SearchUserItem } from '@types';
-
-export interface SearchResultListProps {
-    users: SearchUserItem[];
-    totalCount: number;
-    query: string;
-    isLoading: boolean;
-    hasSearched: boolean;
-    currentPage: number;
-    totalPages: number;
-    onPrevPage: () => void;
-    onNextPage: () => void;
-}
+import type { SearchResultListProps } from './searchList.types';
 
 export const SearchResultList = ({
     users,

@@ -60,11 +60,11 @@ export default tseslint.config(
                         ['^\\u0000'],
                         ['^react$', '^react-dom'],
                         [
-                            '^@?(?!(?:mui|assets|components|constant|layout|routes|theme|containers|services|store|types|pages)\\b)\\w',
+                            '^@?(?!(?:mui|assets|components|constant|layout|routes|theme|containers|services|store|types|pages|hooks|utils)\\b)\\w',
                         ],
                         ['^@mui'],
                         [
-                            '^@(?:assets|components|constant|layout|routes|theme|containers|services|store|types|pages)(?:/|$)',
+                            '^@(?:assets|components|constant|layout|routes|theme|containers|services|store|types|pages|hooks|utils)(?:/|$)',
                         ],
                         // Relative imports (parent `../`, then sibling `./`)
                         ['^\\.\\.(?!/?$)', '^\\.\\./?$'],
