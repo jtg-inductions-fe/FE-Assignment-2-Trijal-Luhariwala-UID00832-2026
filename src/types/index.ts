@@ -1,2 +1,3 @@
+export * from './github.dto';
 export * from './github.types';
-export * from './nav.types';
+export * from './navItem';

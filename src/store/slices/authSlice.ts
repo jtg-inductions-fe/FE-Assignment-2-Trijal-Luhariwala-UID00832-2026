@@ -1,5 +1,7 @@
-import { STORAGE_KEYS } from '@constant';
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+
+import { STORAGE_KEYS } from '@constant';
+
 import type { User } from '@types';
 
 export interface AuthState {

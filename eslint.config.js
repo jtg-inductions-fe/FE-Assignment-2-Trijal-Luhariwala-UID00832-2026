@@ -57,17 +57,22 @@ export default tseslint.config(
                 'error',
                 {
                     groups: [
-                        // TODO: Update the groups as per the requirement.
+                        ['^\\u0000'],
                         ['^react$', '^react-dom'],
-                        ['^\\w'],
+                        [
+                            '^@?(?!(?:mui|assets|components|constant|layout|routes|theme|containers|services|store|types|pages|hooks|utils)\\b)\\w',
+                        ],
                         ['^@mui'],
                         [
-                            '^@(?:|assets|components|constant|layout|routes|theme)',
+                            '^@(?:assets|components|constant|layout|routes|theme|containers|services|store|types|pages|hooks|utils)(?:/|$)',
                         ],
-                        ['^\\./', '^\\.\\./'],
+                        // Relative imports (parent `../`, then sibling `./`)
+                        ['^\\.\\.(?!/?$)', '^\\.\\./?$'],
+                        ['^\\./(?=.*/)(?!/?$)', '^\\.(?!/?$)', '^\\./?$'],
                     ],
                 },
             ],
+            'simple-import-sort/exports': 'error',
             '@typescript-eslint/naming-convention': [
                 'error',
                 {

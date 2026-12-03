@@ -15,17 +15,11 @@ import {
     StyledAppBar,
     StyledToolbar,
 } from './navbar.styles';
+import type { NavbarProps } from './navbar.types';
 import { NavbarContent } from './navbarContent.component';
 
 const MOBILE_NAV_ID = 'mobile-navigation-drawer';
 
-export interface NavbarProps {
-    isAuthenticated: boolean;
-    mobileOpen: boolean;
-    onOpenDrawer: () => void;
-    onCloseDrawer: () => void;
-    onLogout: () => void;
-}
 export const Navbar = ({
     isAuthenticated,
     mobileOpen,
