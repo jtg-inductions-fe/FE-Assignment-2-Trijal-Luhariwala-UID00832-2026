@@ -5,7 +5,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 
-import { UserInfoCard } from '@components';
+import { NotFoundState, UserInfoCard } from '@components';
 import { ROUTES } from '@constant';
 import {
     clearUserDetail,
@@ -18,7 +18,7 @@ import {
 } from '@store';
 
 /**
- * Container displaying a Github user's profile..
+ * Container displaying a GitHub user's profile.
  */
 export const UserDetailContainer = () => {
     const { username } = useParams<{ username: string }>();
@@ -120,6 +120,17 @@ export const UserDetailContainer = () => {
                     Back
                 </Button>
             </Stack>
+
+            {(!username || isNotFound) && (
+                <NotFoundState
+                    title="User not found"
+                    description={
+                        username
+                            ? `We couldn't find a GitHub user named "${username}".`
+                            : "We couldn't find that GitHub user."
+                    }
+                />
+            )}
 
             {error && (
                 <Alert severity="error" variant="outlined">

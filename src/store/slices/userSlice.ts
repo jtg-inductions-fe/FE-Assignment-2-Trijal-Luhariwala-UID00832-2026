@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 
-import { ERROR_MESSAGES } from '@constant';
+import { APP_CONFIG, ERROR_MESSAGES } from '@constant';
 import {
     ApiError,
     checkIsFollowing,
@@ -67,7 +67,7 @@ const getError = (err: unknown): string =>
 export const searchGitHubUsers = createAsyncThunk<
     SearchUsersResponse,
     { query: string; page: number },
-    { rejectValue: string }
+    { state: { user: UserState }; rejectValue: string }
 >(
     'user/searchGitHubUsers',
     async ({ query, page }, { signal, rejectWithValue }) => {
@@ -79,6 +79,22 @@ export const searchGitHubUsers = createAsyncThunk<
             }
             return rejectWithValue(getError(err));
         }
+    },
+    {
+        condition: ({ query, page }, { getState }) => {
+            if (query.trim().length < APP_CONFIG.SEARCH_MIN_LENGTH) {
+                return false;
+            }
+
+            const { search } = getState().user;
+            const isSameCachedResult =
+                search.query === query &&
+                search.currentPage === page &&
+                search.hasSearched &&
+                !search.error;
+
+            return !isSameCachedResult;
+        },
     },
 );
 

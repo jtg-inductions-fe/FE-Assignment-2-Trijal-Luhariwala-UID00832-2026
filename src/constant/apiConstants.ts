@@ -30,6 +30,7 @@ export const APP_CONFIG = {
     SUGGESTIONS_LIMIT: 8,
     SEARCH_DEBOUNCE_MS: 500,
     SEARCH_MAX_RESULTS: 1000,
+    SEARCH_MIN_LENGTH: 2,
 } as const;
 
 /**

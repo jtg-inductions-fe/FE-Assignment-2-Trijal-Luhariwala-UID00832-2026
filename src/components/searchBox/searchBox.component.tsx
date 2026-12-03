@@ -29,6 +29,7 @@ export const SearchBox = ({
         event.preventDefault();
         onSubmit?.();
     };
+
     return (
         <SearchWrapper role="search" onSubmit={handleSubmit}>
             <SearchInput

@@ -67,7 +67,13 @@ export {
     setCredentials,
     toggleFollowUser,
 };
-export { useAppDispatch, useAppSelector, useAuth } from './hooks';
+export {
+    useAppDispatch,
+    useAppSelector,
+    useAuth,
+    useDebouncedValue,
+    useUserSearch,
+} from './hooks';
 export {
     selectAuthToken,
     selectAuthUser,

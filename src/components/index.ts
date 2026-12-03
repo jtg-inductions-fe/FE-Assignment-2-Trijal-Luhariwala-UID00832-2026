@@ -1,5 +1,7 @@
 export type { NavbarProps } from './navbar';
 export { Navbar } from './navbar';
+export type { NotFoundStateProps } from './notFoundState';
+export { NotFoundState } from './notFoundState';
 export type { SearchBoxProps } from './searchBox';
 export { SearchBox } from './searchBox';
 export type { SearchResultListProps } from './searchList';

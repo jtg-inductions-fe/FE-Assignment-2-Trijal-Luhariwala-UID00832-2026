@@ -19,6 +19,7 @@ import {
     StatItem,
     StatsRow,
 } from './userInfo.styles';
+import { getSafeHttpUrl } from './userInfo.utils';
 
 import type { User } from '@types';
 
@@ -29,39 +30,6 @@ export interface UserInfoCardProps {
     user: User;
     actions?: ReactNode;
 }
-
-const URL_SCHEME_REGEX = /^[a-zA-Z][a-zA-Z\d+-]*:/;
-
-/**
- * Normalizes a user-provided URL to an http(s), `null` if empty or invalid.
- */
-const getSafeHttpUrl = (value?: string | null): string | null => {
-    const trimmed = value?.trim();
-
-    if (!trimmed) {
-        return null;
-    }
-
-    const candidate = URL_SCHEME_REGEX.test(trimmed)
-        ? trimmed
-        : trimmed.startsWith('//')
-          ? `https:${trimmed}`
-          : `https://${trimmed}`;
-
-    try {
-        const parsed = new URL(candidate);
-        const isHttp =
-            parsed.protocol === 'http:' || parsed.protocol === 'https:';
-
-        if (!isHttp || !parsed.hostname.includes('.')) {
-            return null;
-        }
-
-        return parsed.href;
-    } catch {
-        return null;
-    }
-};
 
 /**
  * Card displaying a GitHub user's info and metadata links.
