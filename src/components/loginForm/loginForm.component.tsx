@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useId, useState } from 'react';
+import { type FormEvent, useState } from 'react';
 
 import GitHubIcon from '@mui/icons-material/GitHub';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -10,92 +10,22 @@ import {
     IconButton,
     InputAdornment,
     Link,
-    OutlinedInput,
     Typography,
 } from '@mui/material';
 
-import { GITHUB_TOKENS_URL, LOGIN_CARD } from './loginForm.constants';
+import { LoginField } from './loginField.component';
+import {
+    GITHUB_TOKENS_URL,
+    LOGIN_CARD,
+    LOGIN_CARD_ARIA,
+} from './loginForm.constants';
 import {
     CardHeader,
-    FieldGroup,
-    FieldHeader,
     LoginCard,
     LoginWrapper,
     StyledForm,
 } from './loginForm.styles';
-import type { LoginFieldProps, LoginFormProps } from './loginForm.types';
-
-const LoginField = ({
-    label,
-    headerAction,
-    type = 'text',
-    value,
-    onChange,
-    placeholder,
-    autoComplete,
-    disabled = false,
-    hasError = false,
-    errorMessage,
-    endAdornment,
-}: LoginFieldProps) => {
-    const id = useId();
-    const inputId = `${id}-input`;
-    const errorId = `${id}-error`;
-
-    const labelElement = (
-        <Typography
-            component="label"
-            htmlFor={inputId}
-            variant="body2"
-            fontWeight="fontWeightMedium"
-        >
-            {label}
-        </Typography>
-    );
-
-    return (
-        <FieldGroup>
-            {headerAction ? (
-                <FieldHeader>
-                    {labelElement}
-                    {headerAction}
-                </FieldHeader>
-            ) : (
-                labelElement
-            )}
-
-            <OutlinedInput
-                id={inputId}
-                type={type}
-                value={value}
-                onChange={(event: ChangeEvent<HTMLInputElement>) =>
-                    onChange(event.target.value)
-                }
-                placeholder={placeholder}
-                autoComplete={autoComplete}
-                disabled={disabled}
-                error={Boolean(errorMessage || hasError)}
-                fullWidth
-                inputProps={{
-                    'aria-describedby': errorMessage ? errorId : undefined,
-                    spellCheck: false,
-                }}
-                endAdornment={endAdornment}
-            />
-
-            {errorMessage && (
-                <Typography
-                    id={errorId}
-                    variant="caption"
-                    color="error"
-                    role="alert"
-                >
-                    {errorMessage}
-                </Typography>
-            )}
-        </FieldGroup>
-    );
-};
+import type { LoginFormProps } from './loginForm.types';
 
 /**
  * UI for login form for authenticating with username and PAT.
@@ -106,6 +36,7 @@ export const LoginForm = ({
     isLoading,
     error,
     fieldErrors,
+    hasCredentialError,
     onUsernameChange,
     onTokenChange,
     onSubmit,
@@ -120,7 +51,7 @@ export const LoginForm = ({
     };
 
     return (
-        <LoginWrapper aria-label="Sign in">
+        <LoginWrapper aria-labelledby="h1">
             <LoginCard variant="outlined">
                 <CardHeader>
                     <GitHubIcon fontSize="large" aria-hidden="true" />
@@ -140,19 +71,19 @@ export const LoginForm = ({
 
                 <StyledForm onSubmit={handleSubmit}>
                     <LoginField
-                        label="GitHub Username"
+                        label={LOGIN_CARD.LABEL_USERNAME}
                         type="text"
                         value={username}
                         onChange={onUsernameChange}
-                        placeholder="octocat"
+                        placeholder={LOGIN_CARD.PLACEHOLDER_USERNAME}
                         autoComplete="username"
                         disabled={isLoading}
-                        hasError={Boolean(error)}
+                        hasError={hasCredentialError}
                         errorMessage={fieldErrors.username}
                     />
 
                     <LoginField
-                        label="Personal Access Token"
+                        label={LOGIN_CARD.LABEL_TOKEN}
                         headerAction={
                             <Link
                                 href={GITHUB_TOKENS_URL}
@@ -167,10 +98,10 @@ export const LoginForm = ({
                         type={showToken ? 'text' : 'password'}
                         value={token}
                         onChange={onTokenChange}
-                        placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+                        placeholder={LOGIN_CARD.PLACEHOLDER_TOKEN}
                         autoComplete="off"
                         disabled={isLoading}
-                        hasError={Boolean(error)}
+                        hasError={hasCredentialError}
                         errorMessage={fieldErrors.token}
                         endAdornment={
                             <InputAdornment position="end">
@@ -178,7 +109,7 @@ export const LoginForm = ({
                                     onClick={() =>
                                         setShowToken((prev) => !prev)
                                     }
-                                    aria-label="Show token"
+                                    aria-label={LOGIN_CARD_ARIA.SHOW_TOKEN}
                                     aria-pressed={showToken}
                                     edge="end"
                                     size="small"

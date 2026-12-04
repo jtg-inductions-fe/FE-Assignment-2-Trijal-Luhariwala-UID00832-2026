@@ -28,6 +28,7 @@ export interface LoginFormProps {
     onUsernameChange: (value: string) => void;
     onTokenChange: (value: string) => void;
     onSubmit: () => void;
+    hasCredentialError?: boolean;
 }
 
 export interface LoginFieldProps {

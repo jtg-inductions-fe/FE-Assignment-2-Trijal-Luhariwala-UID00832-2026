@@ -21,9 +21,11 @@ export const ERROR_MESSAGES = {
  */
 export const LOGIN_ERROR_MESSAGES = {
     TOKEN_REQUIRED: 'Personal Access Token is required.',
-    TOKEN_INVALID_FORMAT: 'Token cannot contain spaces.',
+    TOKEN_INVALID_FORMAT:
+        'Token must be of format ghp_xx or github_pat_xx without spaces.',
     USERNAME_REQUIRED: 'GitHub username is required.',
-    USERNAME_TOO_LONG: 'Username must not exceed 39 characters.',
+    USERNAME_TOO_LONG: (maxLength: number) =>
+        `Username must not exceed ${maxLength} characters.`,
     USERNAME_TOKEN_MISMATCH:
         'The Personal Access Token does not belong to this username.',
-};
+} as const;

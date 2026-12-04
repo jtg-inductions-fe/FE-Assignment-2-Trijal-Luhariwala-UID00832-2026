@@ -2,15 +2,8 @@ import type { FieldErrors, Resolver } from 'react-hook-form';
 
 import { LOGIN_ERROR_MESSAGES } from '@constant';
 
+import { GITHUB_PAT_PATTERN, MAX_USERNAME_LENGTH } from './loginForm.constants';
 import type { LoginFieldErrors, LoginFormValues } from './loginForm.types';
-
-export const MAX_USERNAME_LENGTH = 39;
-
-/**
- * Shape check for classic ghp_ and fine-grained github_pat_ Github PAT
- */
-export const GITHUB_PAT_PATTERN =
-    /^(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})$/;
 
 /**
  * Validates login form values and returns field-level error messages.
@@ -26,7 +19,8 @@ export const validateLoginForm = (
     if (!trimmedUsername) {
         errors.username = LOGIN_ERROR_MESSAGES.USERNAME_REQUIRED;
     } else if (trimmedUsername.length > MAX_USERNAME_LENGTH) {
-        errors.username = LOGIN_ERROR_MESSAGES.USERNAME_TOO_LONG;
+        errors.username =
+            LOGIN_ERROR_MESSAGES.USERNAME_TOO_LONG(MAX_USERNAME_LENGTH);
     }
 
     if (!trimmedToken) {

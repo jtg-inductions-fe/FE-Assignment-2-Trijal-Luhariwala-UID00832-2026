@@ -5,20 +5,23 @@ import { useForm } from 'react-hook-form';
 import {
     type LoginFieldErrors,
     LoginForm,
-    loginFormResolver,
     type LoginFormValues,
 } from '@components';
 import { ERROR_MESSAGES, LOGIN_ERROR_MESSAGES } from '@constant';
 import { ApiError, fetchAuthenticatedUser } from '@services';
 import { setCredentials, useAppDispatch } from '@store';
 
+import { loginFormResolver } from '../../components/loginForm';
+
 /**
- * Container managing Github PAT authentication and storing credentials.
+ * Container managing GitHub PAT authentication and storing credentials.
  */
 export const LoginFormContainer = () => {
     const dispatch = useAppDispatch();
-    const [submitError, setSubmitError] = useState<string | null>(null);
-
+    const [submitError, setSubmitError] = useState<{
+        message: string;
+        isCredentialError: boolean;
+    } | null>(null);
     const {
         handleSubmit,
         setValue,
@@ -71,16 +74,26 @@ export const LoginFormContainer = () => {
             const user = await fetchAuthenticatedUser(trimmedToken);
 
             if (user.login.toLowerCase() !== trimmedUsername.toLowerCase()) {
-                setSubmitError(LOGIN_ERROR_MESSAGES.USERNAME_TOKEN_MISMATCH);
+                setSubmitError({
+                    message: LOGIN_ERROR_MESSAGES.USERNAME_TOKEN_MISMATCH,
+                    isCredentialError: true,
+                });
                 return;
             }
 
             dispatch(setCredentials({ token: trimmedToken, user }));
         } catch (err) {
-            setSubmitError(
-                err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC,
-            );
+            const isApiError = err instanceof ApiError;
+
+            setSubmitError({
+                message: isApiError ? err.message : ERROR_MESSAGES.GENERIC,
+                isCredentialError: isApiError && err.status === 401,
+            });
         }
+    };
+
+    const handleFormSubmit = () => {
+        void handleSubmit(onSubmit)();
     };
 
     return (
@@ -88,13 +101,12 @@ export const LoginFormContainer = () => {
             username={username}
             token={token}
             isLoading={isSubmitting}
-            error={submitError}
+            error={submitError?.message ?? null}
+            hasCredentialError={submitError?.isCredentialError ?? false}
             fieldErrors={fieldErrors}
             onUsernameChange={handleUsernameChange}
             onTokenChange={handleTokenChange}
-            onSubmit={() => {
-                void handleSubmit(onSubmit)();
-            }}
+            onSubmit={handleFormSubmit}
         />
     );
 };

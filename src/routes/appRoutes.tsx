@@ -2,17 +2,17 @@ import { MainLayout } from '@layouts';
 import { Route, Routes } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
-import { Home, LoginForm, NotFound, UserInfo } from '@pages';
+import { Home, Login, NotFound, UserInfo } from '@pages';
 
-import { GuestRoutes } from './guestRoutes';
-import { ProtectedRoute } from './protectedRoutes';
+import { GuestRoute } from './guestRoute';
+import { ProtectedRoute } from './protectedRoute';
 
 export const AppRoutes = () => (
     <Routes>
         <Route element={<MainLayout />}>
             <Route path={ROUTES.HOME} element={<Home />} />
-            <Route element={<GuestRoutes />}>
-                <Route path={ROUTES.LOGIN} element={<LoginForm />} />
+            <Route element={<GuestRoute />}>
+                <Route path={ROUTES.LOGIN} element={<Login />} />
             </Route>
             <Route path={ROUTES.USER_INFO} element={<UserInfo />} />
 
