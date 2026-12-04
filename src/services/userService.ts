@@ -118,3 +118,21 @@ export const getUserConnections = async (
         totalPages: parseTotalPages(headers.link, page),
     };
 };
+
+export const getUserSuggestions = async (
+    since: number,
+    signal?: AbortSignal,
+): Promise<SearchUserItem[]> => {
+    const { data } = await apiClient.get<GitHubSearchUserItem[]>(
+        API_ENDPOINTS.USERS,
+        {
+            params: {
+                since,
+                per_page: Number(APP_CONFIG.SUGGESTIONS_BATCH),
+            },
+            signal,
+        },
+    );
+
+    return data.map(mapGitHubSearchUser);
+};

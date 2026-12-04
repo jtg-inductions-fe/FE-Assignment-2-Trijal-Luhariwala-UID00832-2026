@@ -9,6 +9,7 @@ import {
     Login,
     NotFound,
     Profile,
+    Suggestions,
     UserInfo,
 } from '@pages';
 
@@ -34,10 +35,7 @@ export const AppRoutes = () => (
                     path={ROUTES.PROFILE_FOLLOWING}
                     element={<Following />}
                 />
-                <Route
-                    path={ROUTES.SUGGESTIONS}
-                    element={<h1>Who to Follow Page</h1>}
-                />
+                <Route path={ROUTES.SUGGESTIONS} element={<Suggestions />} />
             </Route>
 
             <Route path={ROUTES.NOT_FOUND} element={<NotFound />} />
