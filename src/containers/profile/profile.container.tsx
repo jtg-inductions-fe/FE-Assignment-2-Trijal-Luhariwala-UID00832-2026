@@ -27,6 +27,7 @@ export const ProfileContainer = () => {
             <UserInfoCard
                 user={user}
                 followersLink={ROUTES.PROFILE_FOLLOWERS}
+                followingLink={ROUTES.PROFILE_FOLLOWING}
             />
         </Stack>
     );

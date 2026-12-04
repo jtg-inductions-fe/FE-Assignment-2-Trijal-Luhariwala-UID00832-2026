@@ -13,11 +13,12 @@ import {
     UserAvatar,
     UserGroup,
     UsernameText,
+    UserRow,
 } from './userList.styles';
-import type { SearchResultListProps } from './searchList.types';
+import type { UserListProps } from './userList.types';
 
 /**
- * Reusable paginated list of GitHub user rows linking to each user's detail page.
+ * Reusable paginated list of GitHub user rows linking user's detail page.
  */
 export const UserList = ({
     users,

@@ -8,8 +8,8 @@ export {
 export {
     checkIsFollowing,
     followUser,
-    getCurrentUserFollowers,
     getUserByUsername,
+    getUserConnections,
     searchUsers,
     unfollowUser,
 } from './userService';

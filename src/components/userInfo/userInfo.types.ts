@@ -8,4 +8,6 @@ import type { User } from '@types';
 export interface UserInfoCardProps {
     user: User;
     actions?: ReactNode;
+    followersLink?: string;
+    followingLink?: string;
 }

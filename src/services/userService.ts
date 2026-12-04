@@ -1,12 +1,22 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
+import {} from '@types';
 import { cleanUsernameQuery } from '@utils';
 
 import { apiClient, ApiError } from './apiClient';
-import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
+import {
+    mapGitHubSearchUser,
+    mapGitHubSearchUsers,
+    mapGitHubUser,
+} from './userMapper';
 
 import type {
+    GitHubSearchUserItem,
     GitHubSearchUsersResponse,
     GitHubUserResponse,
+    PaginatedUsersResponse,
+    SearchUsersResponse,
+    User,
+    UserConnectionType,
 } from '@types';
 
 export const searchUsers = async (
@@ -75,44 +85,43 @@ export const unfollowUser = async (username: string): Promise<void> => {
     );
 };
 
-const parseLastPage = (
-    linkHeader: string | undefined,
-    currentPage: number,
-): number => {
-    if (!linkHeader) {
+const parseTotalPages = (linkHeader: unknown, currentPage: number): number => {
+    if (typeof linkHeader !== 'string') {
         return currentPage;
     }
 
-    const lastMatch = linkHeader.match(/[?&]page=(\d+)[^>]*>;\s*rel="last"/);
-    return lastMatch ? Number(lastMatch[1]) : currentPage;
+    const lastLink = linkHeader
+        .split(',')
+        .find((part) => part.includes('rel="last"'));
+    const query = lastLink?.split('?')[1]?.split('>')[0];
+    const lastPage = Number(new URLSearchParams(query).get('page'));
+
+    return Number.isInteger(lastPage) && lastPage > 0 ? lastPage : currentPage;
 };
 
-export interface PaginatedUsersResponse {
-    items: SearchUserItem[];
-    totalPages: number;
-}
-
-/**
- * Fetches list of followers for the authenticated user.
- * @param page
- */
-export const getCurrentUserFollowers = async (
+export const getUserConnections = async (
+    type: UserConnectionType,
     page = 1,
+    signal?: AbortSignal,
 ): Promise<PaginatedUsersResponse> => {
-    const response = await apiClient.get<GitHubSearchUserItem[]>(
-        API_ENDPOINTS.USER_FOLLOWERS,
+    const endpoint =
+        type === 'followers'
+            ? API_ENDPOINTS.USER_FOLLOWERS
+            : API_ENDPOINTS.USER_FOLLOWING;
+
+    const { data, headers } = await apiClient.get<GitHubSearchUserItem[]>(
+        endpoint,
         {
             params: {
-                per_page: APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
                 page,
+                per_page: APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
             },
+            signal,
         },
     );
 
-    const linkHeader = response.headers.link as string | undefined;
-
     return {
-        items: response.data.map(mapGitHubSearchUser),
-        totalPages: parseLastPage(linkHeader, page),
+        items: data.map(mapGitHubSearchUser),
+        totalPages: parseTotalPages(headers.link, page),
     };
 };

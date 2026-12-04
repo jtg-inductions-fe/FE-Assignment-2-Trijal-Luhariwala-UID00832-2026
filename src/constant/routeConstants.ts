@@ -7,6 +7,7 @@ export const ROUTES = {
     LOGIN: '/login',
     PROFILE: '/profile',
     PROFILE_FOLLOWERS: '/profile/followers',
+    PROFILE_FOLLOWING: '/profile/following',
     SUGGESTIONS: '/suggestions',
     USER_INFO: '/user/:username',
     NOT_FOUND: '*',

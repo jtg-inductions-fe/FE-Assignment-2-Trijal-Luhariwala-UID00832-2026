@@ -1,4 +1,5 @@
 import type {
+    GitHubSearchUserItem,
     GitHubSearchUsersResponse,
     GitHubUserResponse,
     SearchUserItem,

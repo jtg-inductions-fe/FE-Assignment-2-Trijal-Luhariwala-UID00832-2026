@@ -17,4 +17,5 @@ export const API_ENDPOINTS = {
     SEARCH_USERS: '/search/users',
     FOLLOWING: '/user/following',
     USER_FOLLOWERS: '/user/followers',
+    USER_FOLLOWING: '/user/following',
 } as const;

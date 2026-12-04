@@ -2,7 +2,15 @@ import { MainLayout } from '@layouts';
 import { Route, Routes } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
-import { Followers, Home, Login, NotFound, Profile, UserInfo } from '@pages';
+import {
+    Followers,
+    Following,
+    Home,
+    Login,
+    NotFound,
+    Profile,
+    UserInfo,
+} from '@pages';
 
 import { GuestRoute } from './guestRoute';
 import { ProtectedRoute } from './protectedRoute';
@@ -21,6 +29,10 @@ export const AppRoutes = () => (
                 <Route
                     path={ROUTES.PROFILE_FOLLOWERS}
                     element={<Followers />}
+                />
+                <Route
+                    path={ROUTES.PROFILE_FOLLOWING}
+                    element={<Following />}
                 />
                 <Route
                     path={ROUTES.SUGGESTIONS}
