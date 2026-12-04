@@ -3,8 +3,8 @@ import type { FieldErrors, Resolver } from 'react-hook-form';
 import { LOGIN_ERROR_MESSAGES } from '@constant';
 
 import { GITHUB_PAT_PATTERN, MAX_USERNAME_LENGTH } from './loginForm.constants';
-import type { LoginFieldErrors, LoginFormValues } from './loginForm.types';
 
+import type { LoginFieldErrors, LoginFormValues } from '@components';
 /**
  * Validates login form values and returns field-level error messages.
  * @param values - Raw username and PAT values.

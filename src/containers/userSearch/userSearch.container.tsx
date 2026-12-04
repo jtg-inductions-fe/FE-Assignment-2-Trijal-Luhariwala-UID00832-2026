@@ -6,6 +6,10 @@ import { useUserSearch } from '@hooks';
 
 /**
  * Container for Github user search with search box and results list.
+ *
+ * Hook: Uses useUserSearch to manage search query, results, pagination, loading, validation, and error state.
+ * Handlers: handleInputChange, handleClear, handleSubmit, handlePageChange wired page actions.
+ * Renders: Search section with <SearchBox />, short-query status hint, error <Alert />, and <SearchResultList />.
  */
 export const UserSearchContainer = () => {
     const {
