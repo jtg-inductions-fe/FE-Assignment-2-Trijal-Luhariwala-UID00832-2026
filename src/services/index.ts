@@ -10,6 +10,7 @@ export {
     followUser,
     getUserByUsername,
     getUserConnections,
+    getUserSuggestions,
     searchUsers,
     unfollowUser,
 } from './userService';

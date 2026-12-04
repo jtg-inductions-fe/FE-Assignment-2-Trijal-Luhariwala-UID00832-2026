@@ -13,6 +13,7 @@ import type {
     GitHubSearchUsersResponse,
     GitHubUserResponse,
     PaginatedUsersResponse,
+    SearchUserItem,
     SearchUsersResponse,
     User,
     UserConnectionType,
@@ -116,4 +117,22 @@ export const getUserConnections = async (
         items: data.map(mapGitHubSearchUser),
         totalPages: parseTotalPages(headers.link, page),
     };
+};
+
+export const getUserSuggestions = async (
+    since: number,
+    signal?: AbortSignal,
+): Promise<SearchUserItem[]> => {
+    const { data } = await apiClient.get<GitHubSearchUserItem[]>(
+        API_ENDPOINTS.USERS,
+        {
+            params: {
+                since,
+                per_page: Number(APP_CONFIG.SUGGESTIONS_BATCH),
+            },
+            signal,
+        },
+    );
+
+    return data.map(mapGitHubSearchUser);
 };

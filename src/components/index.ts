@@ -10,6 +10,8 @@ export type { NotFoundStateProps } from './notFoundState';
 export { NotFoundState } from './notFoundState';
 export type { SearchBoxProps } from './searchBox';
 export { SearchBox } from './searchBox';
+export type { SuggestionsCardProps } from './suggestionsCard';
+export { SuggestionsCard } from './suggestionsCard';
 export type { UserInfoCardProps } from './userInfo';
 export { UserInfoCard } from './userInfo';
 export type { UserListProps } from './userList';
