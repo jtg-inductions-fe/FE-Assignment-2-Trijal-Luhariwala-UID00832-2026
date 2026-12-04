@@ -1,109 +1,85 @@
 import { useState } from 'react';
 
-import { type Location, Navigate, useLocation } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
 
-import { type LoginFieldErrors, LoginForm } from '@components';
-import { ERROR_MESSAGES, LOGIN_ERROR_MESSAGES, ROUTES } from '@constant';
-import { fetchAuthenticatedUser } from '@services';
-import { setCredentials, useAppDispatch, useAuth } from '@store';
-
-const MAX_USERNAME_LENGTH = 39;
-const MIN_TOKEN_LENGTH = 20;
-
-const validateForm = (username: string, token: string): LoginFieldErrors => {
-    const errors: LoginFieldErrors = {};
-    const trimmedUsername = username.trim();
-    const trimmedToken = token.trim();
-
-    if (!trimmedUsername) {
-        errors.username = LOGIN_ERROR_MESSAGES.USERNAME_REQUIRED;
-    } else if (trimmedUsername.length > MAX_USERNAME_LENGTH) {
-        errors.username = LOGIN_ERROR_MESSAGES.USERNAME_TOO_LONG;
-    }
-
-    if (!trimmedToken) {
-        errors.token = LOGIN_ERROR_MESSAGES.TOKEN_REQUIRED;
-    } else if (trimmedToken.length < MIN_TOKEN_LENGTH) {
-        errors.token = LOGIN_ERROR_MESSAGES.TOKEN_TOO_SHORT;
-    }
-
-    return errors;
-};
+import {
+    type LoginFieldErrors,
+    LoginForm,
+    loginFormResolver,
+    type LoginFormValues,
+} from '@components';
+import { ERROR_MESSAGES, LOGIN_ERROR_MESSAGES } from '@constant';
+import { ApiError, fetchAuthenticatedUser } from '@services';
+import { setCredentials, useAppDispatch } from '@store';
 
 /**
- * Container managing GitHub PAT validation and auth verification.
+ * Container managing Github PAT authentication and storing credentials.
  */
-export const LoginContainer = () => {
-    const location = useLocation();
+export const LoginFormContainer = () => {
     const dispatch = useAppDispatch();
-    const { isAuthenticated } = useAuth();
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
-    const [username, setUsername] = useState('');
-    const [token, setToken] = useState('');
-    const [isLoading, setIsLoading] = useState(false);
-    const [fieldErrors, setFieldErrors] = useState<LoginFieldErrors>({});
-    const [error, setError] = useState<string | null>(null);
+    const {
+        handleSubmit,
+        setValue,
+        watch,
+        formState: { errors, isSubmitting },
+    } = useForm<LoginFormValues>({
+        defaultValues: {
+            username: '',
+            token: '',
+        },
+        resolver: loginFormResolver,
+        mode: 'onTouched',
+    });
 
-    const fromLocation = (location.state as { from?: Location } | null)?.from;
-    const redirectTo = fromLocation
-        ? `${fromLocation.pathname}${fromLocation.search}`
-        : ROUTES.HOME;
+    const username = watch('username');
+    const token = watch('token');
 
-    if (isAuthenticated) {
-        return <Navigate to={redirectTo} replace />;
-    }
+    const fieldErrors: LoginFieldErrors = {
+        username: errors.username?.message,
+        token: errors.token?.message,
+    };
 
     const handleUsernameChange = (value: string) => {
-        setUsername(value);
-        if (fieldErrors.username) {
-            setFieldErrors((prev) => ({ ...prev, username: undefined }));
-        }
-        if (error) {
-            setError(null);
+        setValue('username', value, {
+            shouldDirty: true,
+            shouldValidate: Boolean(errors.username),
+        });
+        if (submitError) {
+            setSubmitError(null);
         }
     };
 
     const handleTokenChange = (value: string) => {
-        setToken(value);
-        if (fieldErrors.token) {
-            setFieldErrors((prev) => ({ ...prev, token: undefined }));
-        }
-        if (error) {
-            setError(null);
+        setValue('token', value, {
+            shouldDirty: true,
+            shouldValidate: Boolean(errors.token),
+        });
+        if (submitError) {
+            setSubmitError(null);
         }
     };
 
-    const handleSubmit = async () => {
-        const validationErrors = validateForm(username, token);
+    const onSubmit = async (values: LoginFormValues) => {
+        const trimmedUsername = values.username.trim();
+        const trimmedToken = values.token.trim();
 
-        if (Object.keys(validationErrors).length > 0) {
-            setFieldErrors(validationErrors);
-            setError(null);
-            return;
-        }
-
-        const trimmedUsername = username.trim();
-        const trimmedToken = token.trim();
-
-        setIsLoading(true);
-        setFieldErrors({});
-        setError(null);
+        setSubmitError(null);
 
         try {
             const user = await fetchAuthenticatedUser(trimmedToken);
 
             if (user.login.toLowerCase() !== trimmedUsername.toLowerCase()) {
-                setError(LOGIN_ERROR_MESSAGES.USERNAME_TOKEN_MISMATCH);
+                setSubmitError(LOGIN_ERROR_MESSAGES.USERNAME_TOKEN_MISMATCH);
                 return;
             }
 
             dispatch(setCredentials({ token: trimmedToken, user }));
         } catch (err) {
-            setError(
-                err instanceof Error ? err.message : ERROR_MESSAGES.GENERIC,
+            setSubmitError(
+                err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC,
             );
-        } finally {
-            setIsLoading(false);
         }
     };
 
@@ -111,13 +87,13 @@ export const LoginContainer = () => {
         <LoginForm
             username={username}
             token={token}
-            isLoading={isLoading}
-            error={error}
+            isLoading={isSubmitting}
+            error={submitError}
             fieldErrors={fieldErrors}
             onUsernameChange={handleUsernameChange}
             onTokenChange={handleTokenChange}
             onSubmit={() => {
-                void handleSubmit();
+                void handleSubmit(onSubmit)();
             }}
         />
     );

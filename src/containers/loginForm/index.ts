@@ -1,1 +1,1 @@
-export { LoginContainer } from './loginForm.container';
+export { LoginFormContainer } from './loginForm.container';

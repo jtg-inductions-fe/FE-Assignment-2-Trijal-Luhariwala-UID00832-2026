@@ -1,4 +1,4 @@
 export { Home } from './home';
-export { Login } from './login';
+export { LoginForm } from './loginForm';
 export { NotFound } from './notFound';
 export { UserInfo } from './userInfo';

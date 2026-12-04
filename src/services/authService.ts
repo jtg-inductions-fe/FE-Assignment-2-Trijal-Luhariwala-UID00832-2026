@@ -1,35 +1,23 @@
-import { API_ENDPOINTS, LOGIN_ERROR_MESSAGES } from '@constant';
+import { API_ENDPOINTS } from '@constant';
 
-import { apiClient, ApiError } from './apiClient';
-import { type GitHubUserResponse, mapGitHubUser } from './userMapper';
+import { apiClient } from './apiClient';
+import { mapGitHubUser } from './userMapper';
 
-import type { User } from '@types';
+import type { GitHubUserResponse, User } from '@types';
 
 /**
- * Validates a GitHub Personal Access Token and returns the user.
- *
- * @param token - GitHub Personal Access Token.
+ * Validates a Github PAT and returns the authenticated user.
+ * @param token - GitHub PAT
  */
 export const fetchAuthenticatedUser = async (token: string): Promise<User> => {
-    try {
-        const { data } = await apiClient.get<GitHubUserResponse>(
-            API_ENDPOINTS.AUTH_USER,
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
+    const { data } = await apiClient.get<GitHubUserResponse>(
+        API_ENDPOINTS.AUTH_USER,
+        {
+            headers: {
+                Authorization: `Bearer ${token}`,
             },
-        );
-        return mapGitHubUser(data);
-    } catch (error) {
-        if (error instanceof ApiError) {
-            if (error.status === 401) {
-                throw new Error(LOGIN_ERROR_MESSAGES.INVALID_CREDENTIALS);
-            }
-            if (error.status === 403) {
-                throw new Error(LOGIN_ERROR_MESSAGES.FORBIDDEN_ACCESS);
-            }
-        }
-        throw error;
-    }
+        },
+    );
+
+    return mapGitHubUser(data);
 };

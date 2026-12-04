@@ -10,11 +10,11 @@ export const LoginWrapper = styled('section')(({ theme }) => ({
 export const LoginCard = styled(Paper)(({ theme }) => ({
     width: '100%',
     maxWidth: theme.mixins.toRem(420),
-    padding: theme.spacing(6),
+    padding: theme.spacing(4),
     gap: theme.spacing(4),
     ...theme.mixins.flex('flex-start', 'stretch', 'column'),
-    [theme.breakpoints.down('md')]: {
-        padding: theme.spacing(4),
+    [theme.breakpoints.up('md')]: {
+        padding: theme.spacing(6),
     },
 }));
 

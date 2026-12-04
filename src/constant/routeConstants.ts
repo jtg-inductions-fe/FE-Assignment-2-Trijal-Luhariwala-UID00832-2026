@@ -7,7 +7,7 @@ export const ROUTES = {
     LOGIN: '/login',
     PROFILE: '/profile',
     SUGGESTIONS: '/suggestions',
-    USER_DETAIL: '/user/:username',
+    USER_INFO: '/user/:username',
     NOT_FOUND: '*',
 } as const;
 
@@ -18,4 +18,4 @@ export const ROUTES = {
  * @returns Encoded user detail route path.
  */
 export const getUserDetailRoute = (username: string): string =>
-    ROUTES.USER_DETAIL.replace(':username', encodeURIComponent(username));
+    ROUTES.USER_INFO.replace(':username', encodeURIComponent(username));
