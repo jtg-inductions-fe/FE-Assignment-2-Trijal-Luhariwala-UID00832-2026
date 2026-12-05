@@ -9,6 +9,7 @@ import {
     searchUsers,
     unfollowUser,
 } from '@services';
+import { getError } from '@utils';
 
 import type { PaginatedUsersResponse, User, UserSummary } from '@types';
 
@@ -60,9 +61,6 @@ interface RejectValue {
     message: string;
     isNotFound: boolean;
 }
-
-const getError = (err: unknown): string =>
-    err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC;
 
 export const searchGitHubUsers = createAsyncThunk<
     PaginatedUsersResponse,

@@ -1,3 +1,5 @@
+import { PageSection } from '@layouts';
+
 import CloseIcon from '@mui/icons-material/Close';
 import {
     Alert,
@@ -5,20 +7,23 @@ import {
     CircularProgress,
     Divider,
     IconButton,
-    Skeleton,
     Stack,
     Typography,
 } from '@mui/material';
 
-import { APP_CONFIG, ROUTES } from '@constant';
+import { getUserDetailRoute } from '@constant';
 
-import { CardRoot, ProfileLink, UserAvatar } from './suggestionsCard.styles';
+import {
+    SUGGESTIONS_CARD,
+    SUGGESTIONS_CARD_ARIA,
+} from './suggestionsCard.constants';
+import {
+    CardRoot,
+    SuggestionList,
+    UserAvatar,
+    UsernameLink,
+} from './suggestionsCard.styles';
 import type { SuggestionsCardProps } from './suggestionsCard.types';
-
-const SKELETON_ROWS = Array.from(
-    { length: Number(APP_CONFIG.SUGGESTIONS_VISIBLE) },
-    (_, index) => index,
-);
 
 /**
  * Presentational card displaying suggested users to follow.
@@ -33,14 +38,10 @@ export const SuggestionsCard = ({
     onDismiss,
     onToggleFollow,
 }: SuggestionsCardProps) => (
-    <Stack
+    <PageSection
         component="section"
-        spacing={2}
-        width="100%"
-        mx="auto"
-        mt={4}
-        sx={({ mixins }) => ({ maxWidth: mixins.toRem(560) })}
-        aria-label="Who to follow"
+        spacing={4}
+        aria-label={SUGGESTIONS_CARD_ARIA.SECTION_LABEL}
     >
         {error && (
             <Alert severity="error" variant="outlined">
@@ -57,7 +58,7 @@ export const SuggestionsCard = ({
                 py={2}
             >
                 <Typography variant="h6" component="h1">
-                    Who to Follow
+                    {SUGGESTIONS_CARD.TITLE}
                 </Typography>
 
                 <Button
@@ -67,61 +68,21 @@ export const SuggestionsCard = ({
                     onClick={onRefresh}
                     disabled={isLoading}
                 >
-                    Refresh
+                    {SUGGESTIONS_CARD.REFRESH}
                 </Button>
             </Stack>
 
             <Divider />
 
             {isLoading ? (
-                <Stack divider={<Divider />} aria-label="Loading suggestions">
-                    {SKELETON_ROWS.map((item) => (
-                        <Stack
-                            key={item}
-                            direction="row"
-                            alignItems="center"
-                            justifyContent="space-between"
-                            spacing={2}
-                            px={2.5}
-                            py={2}
-                        >
-                            <Stack
-                                direction="row"
-                                alignItems="center"
-                                spacing={2}
-                            >
-                                <Skeleton
-                                    variant="circular"
-                                    sx={({ mixins }) => ({
-                                        width: mixins.toRem(48),
-                                        height: mixins.toRem(48),
-                                    })}
-                                />
-                                <Stack spacing={0.5}>
-                                    <Skeleton
-                                        variant="text"
-                                        sx={({ mixins }) => ({
-                                            width: mixins.toRem(120),
-                                        })}
-                                    />
-                                    <Skeleton
-                                        variant="text"
-                                        sx={({ mixins }) => ({
-                                            width: mixins.toRem(64),
-                                        })}
-                                    />
-                                </Stack>
-                            </Stack>
-
-                            <Skeleton
-                                variant="rounded"
-                                sx={({ mixins }) => ({
-                                    width: mixins.toRem(80),
-                                    height: mixins.toRem(32),
-                                })}
-                            />
-                        </Stack>
-                    ))}
+                <Stack
+                    alignItems="center"
+                    justifyContent="center"
+                    py={6}
+                    role="status"
+                    aria-label={SUGGESTIONS_CARD_ARIA.LOADING}
+                >
+                    <CircularProgress color="secondary" />
                 </Stack>
             ) : users.length === 0 ? (
                 <Typography
@@ -130,15 +91,12 @@ export const SuggestionsCard = ({
                     textAlign="center"
                     px={2.5}
                     py={4}
+                    role="status"
                 >
-                    No suggestions available right now. Try refreshing.
+                    {SUGGESTIONS_CARD.EMPTY}
                 </Typography>
             ) : (
-                <Stack
-                    component="ul"
-                    divider={<Divider />}
-                    sx={{ listStyle: 'none' }}
-                >
+                <SuggestionList component="ul" divider={<Divider />}>
                     {users.map((user) => {
                         const isFollowed = followedLogins.includes(user.login);
                         const isPending = pendingLogins.includes(user.login);
@@ -160,21 +118,18 @@ export const SuggestionsCard = ({
                                     spacing={2}
                                     minWidth={0}
                                 >
-                                    <UserAvatar
-                                        src={user.avatarUrl}
-                                        alt={user.login}
-                                    />
-                                    <Stack minWidth={0}>
-                                        <Typography variant="subtitle1" noWrap>
+                                    <UserAvatar src={user.avatarUrl} alt="" />
+                                    <UsernameLink
+                                        to={getUserDetailRoute(user.login)}
+                                    >
+                                        <Typography
+                                            variant="subtitle1"
+                                            color="inherit"
+                                            noWrap
+                                        >
                                             {user.login}
                                         </Typography>
-                                        <ProfileLink
-                                            to={`${ROUTES.USER_INFO}/${encodeURIComponent(user.login)}`}
-                                            aria-label={`View ${user.login}'s profile`}
-                                        >
-                                            profile
-                                        </ProfileLink>
-                                    </Stack>
+                                    </UsernameLink>
                                 </Stack>
 
                                 <Stack
@@ -206,12 +161,16 @@ export const SuggestionsCard = ({
                                             ) : undefined
                                         }
                                     >
-                                        {isFollowed ? 'Following' : 'Follow'}
+                                        {isFollowed
+                                            ? SUGGESTIONS_CARD.FOLLOWING
+                                            : SUGGESTIONS_CARD.FOLLOW}
                                     </Button>
 
                                     <IconButton
                                         size="small"
-                                        aria-label={`Dismiss ${user.login}`}
+                                        aria-label={SUGGESTIONS_CARD_ARIA.DISMISS(
+                                            user.login,
+                                        )}
                                         onClick={() => onDismiss(user.id)}
                                     >
                                         <CloseIcon fontSize="small" />
@@ -220,8 +179,8 @@ export const SuggestionsCard = ({
                             </Stack>
                         );
                     })}
-                </Stack>
+                </SuggestionList>
             )}
         </CardRoot>
-    </Stack>
+    </PageSection>
 );
