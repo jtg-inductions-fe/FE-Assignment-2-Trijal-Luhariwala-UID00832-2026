@@ -1,3 +1,4 @@
+export { getError } from './error.utils';
 export { hasFromLocation } from './routes.utils';
 export {
     cleanUsernameQuery,

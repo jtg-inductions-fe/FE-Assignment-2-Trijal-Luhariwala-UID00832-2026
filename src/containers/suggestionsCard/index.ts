@@ -1,0 +1,1 @@
+export { SuggestionsCardContainer } from './suggestionsCard';
