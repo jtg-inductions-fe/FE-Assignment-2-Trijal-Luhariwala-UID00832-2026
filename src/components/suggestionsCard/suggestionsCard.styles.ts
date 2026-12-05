@@ -1,6 +1,6 @@
 import { Link as RouterLink } from 'react-router-dom';
 
-import { Avatar, Paper } from '@mui/material';
+import { Avatar, Paper, Stack, type StackProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const CardRoot = styled(Paper)(({ theme }) => ({
@@ -16,11 +16,24 @@ export const UserAvatar = styled(Avatar)(({ theme }) => ({
     flexShrink: 0,
 }));
 
-export const ProfileLink = styled(RouterLink)(({ theme }) => ({
-    color: theme.palette.text.secondary,
-    fontSize: theme.typography.body2.fontSize,
-    textDecoration: 'underline',
+export const SuggestionList = styled(Stack)<StackProps<'ul'>>({
+    listStyle: 'none',
+    margin: 0,
+    padding: 0,
+});
+
+export const UsernameLink = styled(RouterLink)(({ theme }) => ({
+    minWidth: 0,
+    color: theme.palette.text.primary,
+    textDecoration: 'none',
+    borderRadius: theme.shape.borderRadius,
+    transition: theme.transitions.create('color'),
     '&:hover': {
         color: theme.palette.primary.main,
+        textDecoration: 'underline',
+    },
+    '&:focus-visible': {
+        outline: `${theme.mixins.toRem(2)} solid ${theme.palette.primary.main}`,
+        outlineOffset: theme.mixins.toRem(2),
     },
 }));
