@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 
-import { Avatar, Box, Typography } from '@mui/material';
+import { Avatar, Typography } from '@mui/material';
 import { alpha, styled } from '@mui/material/styles';
 
-export const ResultsWrapper = styled('div')(({ theme }) => ({
+export const ListWrapper = styled('div')(({ theme }) => ({
     width: '100%',
     gap: theme.spacing(2),
     ...theme.mixins.flex('flex-start', 'stretch', 'column'),
@@ -29,7 +29,7 @@ export const LoadingOverlay = styled('div')(({ theme }) => ({
     ...theme.mixins.flex('center', 'center'),
 }));
 
-export const ResultRow = styled(Link)(({ theme }) => ({
+export const UserRow = styled(Link)(({ theme }) => ({
     textDecoration: 'none',
     color: theme.palette.text.primary,
     backgroundColor: theme.palette.background.paper,
@@ -66,7 +66,7 @@ export const UsernameText = styled(Typography)(({ theme }) => ({
     whiteSpace: 'nowrap',
 }));
 
-export const StatusBox = styled(Box)(({ theme }) => ({
+export const StatusBox = styled('div')(({ theme }) => ({
     padding: theme.spacing(6, 2),
     textAlign: 'center',
     gap: theme.spacing(1),

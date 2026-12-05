@@ -1,13 +1,16 @@
 import type { SearchUserItem } from '@types';
-
-export interface SearchResultListProps {
+/**
+ * Props for the UserList component.
+ */
+export interface UserListProps {
     users: SearchUserItem[];
-    totalCount: number;
-    query: string;
     isLoading: boolean;
-    hasSearched: boolean;
     currentPage: number;
     totalPages: number;
+    headerText?: string;
+    emptyTitle: string;
+    emptySubtitle?: string;
+    paginationLabel?: string;
     onPrevPage: () => void;
     onNextPage: () => void;
 }

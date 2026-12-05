@@ -1,1 +1,1 @@
-export { MainLayout } from './mainLayout';
+export { MainLayout, PageSection } from './mainLayout';

@@ -1,6 +1,7 @@
+import { Stack, type StackProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-import { CONTENT_MAX_WIDTH } from '@constant';
+import { CONTENT_MAX_WIDTH, PAGE_SECTION_MAX_WIDTH } from '@constant';
 
 export const LayoutRoot = styled('div')(({ theme }) => ({
     minHeight: '100%',
@@ -16,3 +17,12 @@ export const MainContent = styled('main')(({ theme }) => ({
     padding: theme.spacing(6, 4),
     ...theme.mixins.flex('flex-start', 'stretch', 'column'),
 }));
+
+export const PageSection = styled(Stack)<StackProps<'section'>>(
+    ({ theme }) => ({
+        flex: 1,
+        width: '100%',
+        marginInline: 'auto',
+        maxWidth: theme.mixins.toRem(PAGE_SECTION_MAX_WIDTH),
+    }),
+);

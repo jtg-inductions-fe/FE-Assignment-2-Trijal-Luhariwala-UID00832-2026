@@ -1,6 +1,12 @@
-import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import {
+    createAsyncThunk,
+    createSlice,
+    type PayloadAction,
+} from '@reduxjs/toolkit';
+import axios from 'axios';
 
-import { STORAGE_KEYS } from '@constant';
+import { ERROR_MESSAGES, STORAGE_KEYS } from '@constant';
+import { ApiError, fetchAuthenticatedUser } from '@services';
 
 import type { User } from '@types';
 
@@ -36,6 +42,24 @@ interface CredentialsPayload {
     user: User;
 }
 
+export const refreshAuthUser = createAsyncThunk<
+    User,
+    void,
+    { rejectValue: string }
+>('auth/refreshUser', async (_, { signal, rejectWithValue }) => {
+    try {
+        return await fetchAuthenticatedUser(undefined, signal);
+    } catch (err) {
+        if (axios.isCancel(err)) {
+            throw err;
+        }
+
+        return rejectWithValue(
+            err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC,
+        );
+    }
+});
+
 const authSlice = createSlice({
     name: 'auth',
     initialState,
@@ -53,6 +77,15 @@ const authSlice = createSlice({
         clearLoggingOut: (state) => {
             state.isLoggingOut = false;
         },
+    },
+    extraReducers: (builder) => {
+        builder.addCase(refreshAuthUser.fulfilled, (state, action) => {
+            state.user = action.payload;
+            localStorage.setItem(
+                STORAGE_KEYS.AUTH_USER,
+                JSON.stringify(action.payload),
+            );
+        });
     },
 });
 

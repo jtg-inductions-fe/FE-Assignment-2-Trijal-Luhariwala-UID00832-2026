@@ -1,14 +1,21 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
-import { cleanUsernameQuery } from '@utils';
+import { cleanUsernameQuery, parseTotalPages } from '@utils';
 
 import { apiClient, ApiError } from './apiClient';
-import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
+import {
+    mapGitHubSearchUser,
+    mapGitHubSearchUsers,
+    mapGitHubUser,
+} from './userMapper';
 
 import type {
+    GitHubSearchUserItem,
     GitHubSearchUsersResponse,
     GitHubUserResponse,
+    PaginatedUsersResponse,
     SearchUsersResponse,
     User,
+    UserConnectionType,
 } from '@types';
 
 export const searchUsers = async (
@@ -75,4 +82,38 @@ export const unfollowUser = async (username: string): Promise<void> => {
     await apiClient.delete(
         `${API_ENDPOINTS.FOLLOWING}/${encodeURIComponent(username)}`,
     );
+};
+
+/**
+ * Returns paginated user response from API call
+ * @param type - connection type (FOLLOWERS/FOLLOWING)
+ * @param page - pagination page number
+ * @param signal - optional abort signal controller
+ * @returns - PaginatedUserResponse
+ */
+export const getUserConnections = async (
+    type: UserConnectionType,
+    page = 1,
+    signal?: AbortSignal,
+): Promise<PaginatedUsersResponse> => {
+    const endpoint =
+        type === 'FOLLOWERS'
+            ? API_ENDPOINTS.AUTH_USER_FOLLOWERS
+            : API_ENDPOINTS.AUTH_USER_FOLLOWING;
+
+    const { data, headers } = await apiClient.get<GitHubSearchUserItem[]>(
+        endpoint,
+        {
+            params: {
+                page,
+                per_page: APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
+            },
+            signal,
+        },
+    );
+
+    return {
+        items: data.map(mapGitHubSearchUser),
+        totalPages: parseTotalPages(headers.link, page),
+    };
 };

@@ -7,6 +7,7 @@ import {
     authReducer,
     clearLoggingOut,
     logout,
+    refreshAuthUser,
     setCredentials,
 } from './slices/authSlice';
 import {
@@ -63,6 +64,7 @@ export {
     clearUserDetail,
     fetchUserDetail,
     logout,
+    refreshAuthUser,
     searchGitHubUsers,
     setCredentials,
     toggleFollowUser,
