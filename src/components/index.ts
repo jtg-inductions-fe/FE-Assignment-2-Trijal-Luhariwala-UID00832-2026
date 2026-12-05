@@ -3,7 +3,7 @@ export type {
     LoginFormProps,
     LoginFormValues,
 } from './loginForm';
-export { LoginForm, loginFormResolver } from './loginForm';
+export { LoginForm } from './loginForm';
 export type { NavbarProps, NavContentProps } from './navbar';
 export { Navbar } from './navbar';
 export type { NotFoundStateProps } from './notFoundState';

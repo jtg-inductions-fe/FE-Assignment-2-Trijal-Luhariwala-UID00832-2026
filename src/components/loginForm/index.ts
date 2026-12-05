@@ -5,4 +5,3 @@ export type {
     LoginFormProps,
     LoginFormValues,
 } from './loginForm.types';
-export { loginFormResolver } from './loginForm.utils';
