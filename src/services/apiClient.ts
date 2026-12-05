@@ -2,6 +2,12 @@ import axios, { type AxiosResponse } from 'axios';
 
 import { APP_CONFIG, ERROR_MESSAGES, STORAGE_KEYS } from '@constant';
 
+declare module 'axios' {
+    export interface InternalAxiosRequestConfig {
+        usedStoredToken?: boolean;
+    }
+}
+
 interface GitHubErrorBody {
     message?: string;
 }
@@ -80,8 +86,9 @@ export const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
     const token = localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN);
-    if (token) {
+    if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
+        config.usedStoredToken = true;
     }
     return config;
 });
@@ -94,11 +101,10 @@ apiClient.interceptors.response.use(
         }
 
         if (axios.isAxiosError<GitHubErrorBody>(error)) {
-            const axiosError = error;
-            const response = axiosError.response;
+            const response = error.response;
             const status = response?.status ?? null;
 
-            if (status === 401) {
+            if (status === 401 && error.config?.usedStoredToken) {
                 localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
                 localStorage.removeItem(STORAGE_KEYS.AUTH_USER);
                 onUnauthorizedHandler?.();
