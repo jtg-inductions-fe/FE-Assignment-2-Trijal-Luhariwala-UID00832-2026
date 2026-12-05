@@ -11,3 +11,10 @@ export interface UserInfoCardProps {
     followersLink?: string;
     followingLink?: string;
 }
+
+export interface UserStatProps {
+    count: number;
+    label: string;
+    link?: string;
+    icon?: ReactNode;
+}

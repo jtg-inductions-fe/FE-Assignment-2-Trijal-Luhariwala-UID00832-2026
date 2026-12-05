@@ -4,6 +4,7 @@ import { Button, CircularProgress, Typography } from '@mui/material';
 
 import { getUserDetailRoute } from '@constant';
 
+import { USER_LIST, USER_LIST_ARIA } from './userList.constants';
 import {
     ListContainer,
     ListWrapper,
@@ -28,14 +29,17 @@ export const UserList = ({
     headerText,
     emptyTitle,
     emptySubtitle,
-    paginationLabel = 'Pagination',
+    paginationLabel = USER_LIST.PAGINATION,
     onPrevPage,
     onNextPage,
 }: UserListProps) => {
     if (isLoading && users.length === 0) {
         return (
             <ListWrapper>
-                <StatusBox role="status" aria-label="Loading users">
+                <StatusBox
+                    role="status"
+                    aria-label={USER_LIST_ARIA.LOADING_USER}
+                >
                     <CircularProgress color="secondary" />
                 </StatusBox>
             </ListWrapper>
@@ -45,7 +49,7 @@ export const UserList = ({
     if (users.length === 0) {
         return (
             <ListWrapper>
-                <StatusBox>
+                <StatusBox role="status">
                     <Typography variant="subtitle1">{emptyTitle}</Typography>
                     {emptySubtitle && (
                         <Typography variant="body2" color="text.secondary">
@@ -60,14 +64,21 @@ export const UserList = ({
     return (
         <ListWrapper>
             {headerText && (
-                <Typography variant="body2" color="text.secondary">
+                <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    role="status"
+                >
                     {headerText}
                 </Typography>
             )}
 
             <ListContainer isLoading={isLoading} aria-busy={isLoading}>
                 {isLoading && (
-                    <LoadingOverlay role="status" aria-label="Loading page">
+                    <LoadingOverlay
+                        role="status"
+                        aria-label={USER_LIST_ARIA.LOADING_PAGE}
+                    >
                         <CircularProgress color="secondary" />
                     </LoadingOverlay>
                 )}
@@ -94,10 +105,10 @@ export const UserList = ({
                         onClick={onPrevPage}
                         disabled={isLoading || currentPage <= 1}
                     >
-                        Prev
+                        {USER_LIST.PREV}
                     </Button>
                     <Typography variant="body2" color="text.secondary">
-                        Page {currentPage} of {totalPages}
+                        {USER_LIST.PAGE_NUMBER(currentPage, totalPages)}
                     </Typography>
                     <Button
                         variant="outlined"
@@ -106,7 +117,7 @@ export const UserList = ({
                         onClick={onNextPage}
                         disabled={isLoading || currentPage >= totalPages}
                     >
-                        Next
+                        {USER_LIST.NEXT}
                     </Button>
                 </PaginationBar>
             )}

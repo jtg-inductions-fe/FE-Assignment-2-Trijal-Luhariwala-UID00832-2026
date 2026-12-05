@@ -1,5 +1,3 @@
-import type { ReactNode } from 'react';
-
 import EmailOutlinedIcon from '@mui/icons-material/EmailOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import LinkOutlinedIcon from '@mui/icons-material/LinkOutlined';
@@ -10,7 +8,7 @@ import { Typography } from '@mui/material';
 
 import { getSafeHttpUrl } from '@utils';
 
-import { MISSING_DETAIL_TEXT } from './userInfo.constants';
+import { MISSING_DETAIL_TEXT, USER_INFO } from './userInfo.constants';
 import {
     CardHeader,
     CardRoot,
@@ -19,11 +17,10 @@ import {
     MetaList,
     MetaRow,
     ProfileAvatar,
-    StatItem,
-    StatLink,
     StatsRow,
 } from './userInfo.styles';
 import type { UserInfoCardProps } from './userInfo.types';
+import { UserStat } from './userStat.component';
 
 /**
  * Card displaying a GitHub user's info and metadata links.
@@ -39,31 +36,6 @@ export const UserInfoCard = ({
     const email = user.email?.trim() ?? '';
     const blogLabel = user.blog?.trim() ?? '';
     const blogUrl = getSafeHttpUrl(blogLabel);
-
-    const renderStat = (
-        count: number,
-        label: string,
-        link?: string,
-        icon?: ReactNode,
-    ) => {
-        const content = (
-            <>
-                {icon}
-                <Typography variant="subtitle1">
-                    {count.toLocaleString()}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                    {label}
-                </Typography>
-            </>
-        );
-
-        return link ? (
-            <StatLink to={link}>{content}</StatLink>
-        ) : (
-            <StatItem>{content}</StatItem>
-        );
-    };
 
     return (
         <CardRoot elevation={0}>
@@ -88,21 +60,24 @@ export const UserInfoCard = ({
             {bio && <Typography variant="body1">{bio}</Typography>}
 
             <StatsRow>
-                {renderStat(
-                    user.followers,
-                    'Followers',
-                    followersLink,
-                    <PeopleOutlineIcon aria-hidden="true" />,
-                )}
+                <UserStat
+                    count={user.followers}
+                    label={USER_INFO.FOLLOWERS}
+                    link={followersLink}
+                    icon={<PeopleOutlineIcon aria-hidden="true" />}
+                />
 
-                {renderStat(user.following, 'Following', followingLink)}
+                <UserStat
+                    count={user.following}
+                    label={USER_INFO.FOLLOWING}
+                    link={followingLink}
+                />
 
-                {renderStat(
-                    user.publicRepos,
-                    'Repos',
-                    undefined,
-                    <FolderOutlinedIcon aria-hidden="true" />,
-                )}
+                <UserStat
+                    count={user.publicRepos}
+                    label={USER_INFO.REPOS}
+                    icon={<FolderOutlinedIcon aria-hidden="true" />}
+                />
             </StatsRow>
 
             <MetaList>

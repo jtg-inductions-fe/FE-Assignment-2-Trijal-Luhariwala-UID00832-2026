@@ -1,92 +1,42 @@
-import { useEffect, useState } from 'react';
-
-import { useNavigate } from 'react-router-dom';
+import { PageSection } from '@layouts';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 
 import { UserList } from '@components';
-import { ERROR_MESSAGES, ROUTES } from '@constant';
-import { ApiError, getUserConnections } from '@services';
-import { type SearchUserItem } from '@types';
+import { ROUTES } from '@constant';
+import { useBackNavigation, useUserConnections } from '@hooks';
 
-import { CONNECTION_COPY } from './userConnections.constants';
-import { UserConnectionsContainerProps } from './userConnections.types';
+import { CONNECTION_COPY, USER_CONNECTION } from './userConnections.constants';
+import type { UserConnectionsContainerProps } from './userConnections.types';
 
 /**
  * Container managing paginated followers or following lists.
+ *
+ * Hooks: Uses useUserConnections for fetching/pagination and useBackNavigation(ROUTES.PROFILE) for back navigation.
+ * Handlers: handlePageChange, handleRetry, handleBack.
+ * Renders: <PageSection /> with back button, heading, retryable error <Alert />, and <UserList />.
  */
 export const UserConnectionsContainer = ({
     type,
 }: UserConnectionsContainerProps) => {
-    const navigate = useNavigate();
     const copy = CONNECTION_COPY[type];
-
-    const [users, setUsers] = useState<SearchUserItem[]>([]);
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-
-    useEffect(() => {
-        const controller = new AbortController();
-
-        const loadConnections = async () => {
-            setIsLoading(true);
-            setError(null);
-
-            try {
-                const data = await getUserConnections(
-                    type,
-                    currentPage,
-                    controller.signal,
-                );
-
-                if (!controller.signal.aborted) {
-                    setUsers(data.items);
-                    setTotalPages(data.totalPages);
-                }
-            } catch (err) {
-                if (!controller.signal.aborted) {
-                    setError(
-                        err instanceof ApiError
-                            ? err.message
-                            : ERROR_MESSAGES.GENERIC,
-                    );
-                }
-            } finally {
-                if (!controller.signal.aborted) {
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        void loadConnections();
-
-        return () => {
-            controller.abort();
-        };
-    }, [currentPage, type]);
-
-    const handlePageChange = (nextPage: number) => {
-        if (nextPage >= 1 && nextPage <= totalPages) {
-            setCurrentPage(nextPage);
-        }
-    };
-
-    const handleBack = () => {
-        void navigate(ROUTES.PROFILE, { replace: true });
-    };
+    const handleBack = useBackNavigation(ROUTES.PROFILE);
+    const {
+        users,
+        currentPage,
+        totalPages,
+        isLoading,
+        error,
+        handlePageChange,
+        handleRetry,
+    } = useUserConnections(type);
 
     return (
-        <Stack
+        <PageSection
             component="section"
-            flex={1}
             spacing={4}
-            width="100%"
-            mx="auto"
-            sx={({ mixins }) => ({ maxWidth: mixins.toRem(640) })}
-            aria-label={copy.sectionLabel}
+            aria-label={copy.SECTION_LABEL}
         >
             <Stack direction="row" alignItems="center" spacing={2}>
                 <Button
@@ -95,31 +45,43 @@ export const UserConnectionsContainer = ({
                     startIcon={<ArrowBackIcon />}
                     onClick={handleBack}
                 >
-                    Back
+                    {USER_CONNECTION.BACK}
                 </Button>
                 <Typography variant="h2" component="h1">
-                    {copy.title}
+                    {copy.TITLE}
                 </Typography>
             </Stack>
 
             {error && (
-                <Alert severity="error" variant="outlined">
+                <Alert
+                    severity="error"
+                    variant="outlined"
+                    action={
+                        <Button
+                            color="inherit"
+                            size="small"
+                            onClick={handleRetry}
+                        >
+                            {USER_CONNECTION.RETRY}
+                        </Button>
+                    }
+                >
                     {error}
                 </Alert>
             )}
 
-            {(!error || users.length > 0) && (
+            {!error && (
                 <UserList
                     users={users}
                     isLoading={isLoading}
                     currentPage={currentPage}
                     totalPages={totalPages}
-                    emptyTitle={copy.emptyTitle}
-                    paginationLabel={copy.paginationLabel}
+                    emptyTitle={copy.EMPTY}
+                    paginationLabel={copy.PAGINATION_TITLE}
                     onPrevPage={() => handlePageChange(currentPage - 1)}
                     onNextPage={() => handlePageChange(currentPage + 1)}
                 />
             )}
-        </Stack>
+        </PageSection>
     );
 };

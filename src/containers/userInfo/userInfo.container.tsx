@@ -1,12 +1,14 @@
 import { useEffect } from 'react';
 
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { PageSection } from '@layouts';
+import { useParams } from 'react-router-dom';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 
 import { NotFoundState, UserInfoCard } from '@components';
 import { ROUTES } from '@constant';
+import { useBackNavigation } from '@hooks';
 import {
     clearUserDetail,
     fetchUserDetail,
@@ -22,7 +24,7 @@ import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
 /**
  * Container fetching and displaying a GitHub user's profile and follow state.
  *
- * Router: Reads username via useParams and uses useLocation with useNavigate for back navigation.
+ * Router: Routes back using the shared useBackNavigate for back navigation.
  * Store: Reads auth state from useAuth and profile state (user, isFollowing, loading, error, isNotFound) via selectUserDetail.
  * Dispatch: Uses useAppDispatch to dispatch fetchUserDetail, clearUserDetail, and toggleFollowUser.
  * Derived Values: Computes isOwnProfile, canFollow, showLoader, and optional followButton.
@@ -32,8 +34,7 @@ import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
  */
 export const UserInfoContainer = () => {
     const { username } = useParams<{ username: string }>();
-    const location = useLocation();
-    const navigate = useNavigate();
+    const handleBack = useBackNavigation(ROUTES.HOME);
     const dispatch = useAppDispatch();
 
     const { isAuthenticated, user: authUser } = useAuth();
@@ -64,15 +65,6 @@ export const UserInfoContainer = () => {
             dispatch(clearUserDetail());
         };
     }, [canFollow, dispatch, username]);
-
-    const handleBack = () => {
-        if (location.key !== 'default') {
-            void navigate(-1);
-            return;
-        }
-
-        void navigate(ROUTES.HOME, { replace: true });
-    };
 
     const showLoader =
         !user && (isLoading || (Boolean(username) && !error && !isNotFound));
@@ -111,13 +103,9 @@ export const UserInfoContainer = () => {
         ) : undefined;
 
     return (
-        <Stack
+        <PageSection
             component="section"
-            flex={1}
             spacing={4}
-            width="100%"
-            mx="auto"
-            sx={({ mixins }) => ({ maxWidth: mixins.toRem(720) })}
             aria-label={USER_INFO_ARIA.PROFILE}
         >
             <Stack direction="row" alignItems="center">
@@ -145,6 +133,6 @@ export const UserInfoContainer = () => {
             )}
 
             {user && <UserInfoCard user={user} actions={followButton} />}
-        </Stack>
+        </PageSection>
     );
 };

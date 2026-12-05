@@ -27,4 +27,4 @@ export interface PaginatedUsersResponse {
     totalPages: number;
 }
 
-export type UserConnectionType = 'followers' | 'following';
+export type UserConnectionType = 'FOLLOWERS' | 'FOLLOWING';

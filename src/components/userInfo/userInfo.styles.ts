@@ -97,9 +97,6 @@ export const StatLink = styled(RouterLink)(({ theme }) => ({
     ...theme.mixins.flex('flex-start', 'center'),
     '&:hover': {
         color: theme.palette.primary.main,
-        '& .MuiTypography-root': {
-            color: theme.palette.primary.main,
-        },
     },
     '&:focus-visible': {
         outline: `${theme.mixins.toRem(2)} solid ${theme.palette.primary.main}`,

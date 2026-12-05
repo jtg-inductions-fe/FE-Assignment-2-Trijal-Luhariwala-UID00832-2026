@@ -1,6 +1,5 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
-import {} from '@types';
-import { cleanUsernameQuery } from '@utils';
+import { cleanUsernameQuery, parseTotalPages } from '@utils';
 
 import { apiClient, ApiError } from './apiClient';
 import {
@@ -85,29 +84,22 @@ export const unfollowUser = async (username: string): Promise<void> => {
     );
 };
 
-const parseTotalPages = (linkHeader: unknown, currentPage: number): number => {
-    if (typeof linkHeader !== 'string') {
-        return currentPage;
-    }
-
-    const lastLink = linkHeader
-        .split(',')
-        .find((part) => part.includes('rel="last"'));
-    const query = lastLink?.split('?')[1]?.split('>')[0];
-    const lastPage = Number(new URLSearchParams(query).get('page'));
-
-    return Number.isInteger(lastPage) && lastPage > 0 ? lastPage : currentPage;
-};
-
+/**
+ * Returns paginated user response from API call
+ * @param type - connection type (FOLLOWERS/FOLLOWING)
+ * @param page - pagination page number
+ * @param signal - optional abort signal controller
+ * @returns - PaginatedUserResponse
+ */
 export const getUserConnections = async (
     type: UserConnectionType,
     page = 1,
     signal?: AbortSignal,
 ): Promise<PaginatedUsersResponse> => {
     const endpoint =
-        type === 'followers'
-            ? API_ENDPOINTS.USER_FOLLOWERS
-            : API_ENDPOINTS.USER_FOLLOWING;
+        type === 'FOLLOWERS'
+            ? API_ENDPOINTS.AUTH_USER_FOLLOWERS
+            : API_ENDPOINTS.AUTH_USER_FOLLOWING;
 
     const { data, headers } = await apiClient.get<GitHubSearchUserItem[]>(
         endpoint,

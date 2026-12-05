@@ -19,6 +19,23 @@ export const parsePageParam = (value: string | null): number => {
     return Math.min(parsed, MAX_SEARCH_PAGE);
 };
 
+export const parseTotalPages = (
+    linkHeader: unknown,
+    currentPage: number,
+): number => {
+    if (typeof linkHeader !== 'string') {
+        return currentPage;
+    }
+
+    const lastLink = linkHeader
+        .split(',')
+        .find((part) => part.includes('rel="last"'));
+    const query = lastLink?.split('?')[1]?.split('>')[0];
+    const lastPage = Number(new URLSearchParams(query).get('page'));
+
+    return Number.isInteger(lastPage) && lastPage > 0 ? lastPage : currentPage;
+};
+
 /**
  * Strips GitHub search string while preserving valid username.
  */
