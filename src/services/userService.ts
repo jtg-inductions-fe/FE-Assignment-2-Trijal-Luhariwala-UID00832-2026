@@ -15,6 +15,7 @@ import type {
     PaginatedUsersResponse,
     User,
     UserConnectionType,
+    UserSummary,
 } from '@types';
 
 export const searchUsers = async (
@@ -122,17 +123,17 @@ export const getUserConnections = async (
 export const getUserSuggestions = async (
     since: number,
     signal?: AbortSignal,
-): Promise<SearchUserItem[]> => {
-    const { data } = await apiClient.get<GitHubSearchUserItem[]>(
+): Promise<UserSummary[]> => {
+    const { data } = await apiClient.get<GitHubUserSummaryDto[]>(
         API_ENDPOINTS.USERS,
         {
             params: {
                 since,
-                per_page: Number(APP_CONFIG.SUGGESTIONS_BATCH),
+                per_page: APP_CONFIG.SUGGESTIONS_BATCH,
             },
             signal,
         },
     );
 
-    return data.map(mapGitHubSearchUser);
+    return data.map(mapGitHubUserSummary);
 };

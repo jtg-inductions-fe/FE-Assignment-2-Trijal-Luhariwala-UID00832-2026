@@ -1,1 +1,1 @@
-export { SuggestionsCardContainer } from './suggestionsCard';
+export { SuggestionsCardContainer } from './suggestionsCard.container';

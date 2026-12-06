@@ -1,10 +1,10 @@
-import type { SearchUserItem } from '@types';
+import type { UserSummary } from '@types';
 
 /**
  * Props for the SuggestionsCard component.
  */
 export interface SuggestionsCardProps {
-    users: SearchUserItem[];
+    users: UserSummary[];
     isLoading: boolean;
     error: string | null;
     followedLogins: string[];

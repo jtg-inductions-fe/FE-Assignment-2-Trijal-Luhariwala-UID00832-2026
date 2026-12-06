@@ -5,7 +5,7 @@ import axios from 'axios';
 import { APP_CONFIG } from '@constant';
 import { followUser, getUserSuggestions, unfollowUser } from '@services';
 import { useAuth } from '@store';
-import { type SearchUserItem } from '@types';
+import { type UserSummary } from '@types';
 import { getError } from '@utils';
 
 const getRandomSinceId = (): number =>
@@ -19,22 +19,19 @@ export const useSuggestions = () => {
     const { user: authUser } = useAuth();
     const currentLogin = authUser?.login.toLowerCase() ?? '';
 
-    const [visibleUsers, setVisibleUsers] = useState<SearchUserItem[]>([]);
+    const [visibleUsers, setVisibleUsers] = useState<UserSummary[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [followedLogins, setFollowedLogins] = useState<string[]>([]);
     const [pendingLogins, setPendingLogins] = useState<string[]>([]);
 
-    const poolRef = useRef<SearchUserItem[]>([]);
+    const poolRef = useRef<UserSummary[]>([]);
     const seenIdsRef = useRef<Set<number>>(new Set());
     const inFlightRef = useRef<Promise<void> | null>(null);
     const controllerRef = useRef<AbortController | null>(null);
 
     const takeSuggestions = useCallback(
-        async (
-            count: number,
-            signal?: AbortSignal,
-        ): Promise<SearchUserItem[]> => {
+        async (count: number, signal?: AbortSignal): Promise<UserSummary[]> => {
             const refillPool = (): Promise<void> => {
                 if (inFlightRef.current) {
                     return inFlightRef.current;
