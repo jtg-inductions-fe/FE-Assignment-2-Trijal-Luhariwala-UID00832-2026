@@ -6,14 +6,9 @@ export const CONNECTION_COPY = {
         PAGINATION_TITLE: 'Followers pagination',
     },
     FOLLOWING: {
-        TITLE: 'Following',
+        TITLE: 'Your Following',
         SECTION_LABEL: 'Accounts you follow',
         EMPTY: 'Not following anyone yet.',
         PAGINATION_TITLE: 'Following pagination',
     },
-} as const;
-
-export const USER_CONNECTION = {
-    BACK: 'Back',
-    RETRY: 'Retry',
 } as const;

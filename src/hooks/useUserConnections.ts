@@ -6,7 +6,7 @@ import { ERROR_MESSAGES } from '@constant';
 import { ApiError, getUserConnections } from '@services';
 import { parsePageParam } from '@utils';
 
-import type { SearchUserItem, UserConnectionType } from '@types';
+import type { UserConnectionType, UserSummary } from '@types';
 
 /**
  * Fetches and paginates the authenticated user's followers or following list.
@@ -18,7 +18,7 @@ export const useUserConnections = (type: UserConnectionType) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const currentPage = parsePageParam(searchParams.get('page'));
 
-    const [users, setUsers] = useState<SearchUserItem[]>([]);
+    const [users, setUsers] = useState<UserSummary[]>([]);
     const [totalPages, setTotalPages] = useState(1);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);

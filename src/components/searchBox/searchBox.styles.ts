@@ -1,10 +1,10 @@
 import { OutlinedInput } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-export const SearchWrapper = styled('form')(({}) => ({
+export const SearchWrapper = styled('form')({
     width: '100%',
     marginInline: 'auto',
-}));
+});
 
 export const SearchInput = styled(OutlinedInput)(({ theme }) => ({
     width: '100%',

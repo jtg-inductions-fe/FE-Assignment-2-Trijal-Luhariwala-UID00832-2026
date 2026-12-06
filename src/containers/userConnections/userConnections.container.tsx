@@ -4,10 +4,10 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, Stack, Typography } from '@mui/material';
 
 import { UserList } from '@components';
-import { ROUTES } from '@constant';
+import { COMMON_ACTIONS, ROUTES } from '@constant';
 import { useBackNavigation, useUserConnections } from '@hooks';
 
-import { CONNECTION_COPY, USER_CONNECTION } from './userConnections.constants';
+import { CONNECTION_COPY } from './userConnections.constants';
 import type { UserConnectionsContainerProps } from './userConnections.types';
 
 /**
@@ -45,7 +45,7 @@ export const UserConnectionsContainer = ({
                     startIcon={<ArrowBackIcon />}
                     onClick={handleBack}
                 >
-                    {USER_CONNECTION.BACK}
+                    {COMMON_ACTIONS.BACK}
                 </Button>
                 <Typography variant="h2" component="h1">
                     {copy.TITLE}
@@ -62,7 +62,7 @@ export const UserConnectionsContainer = ({
                             size="small"
                             onClick={handleRetry}
                         >
-                            {USER_CONNECTION.RETRY}
+                            {COMMON_ACTIONS.RETRY}
                         </Button>
                     }
                 >

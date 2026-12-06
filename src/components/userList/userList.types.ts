@@ -1,9 +1,9 @@
-import type { SearchUserItem } from '@types';
+import type { UserSummary } from '@types';
 /**
  * Props for the UserList component.
  */
 export interface UserListProps {
-    users: SearchUserItem[];
+    users: UserSummary[];
     isLoading: boolean;
     currentPage: number;
     totalPages: number;

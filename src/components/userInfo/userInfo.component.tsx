@@ -8,7 +8,7 @@ import { Typography } from '@mui/material';
 
 import { getSafeHttpUrl } from '@utils';
 
-import { MISSING_DETAIL_TEXT, USER_INFO } from './userInfo.constants';
+import { MISSING_DETAIL_TEXT, USER_STAT_LABEL } from './userInfo.constants';
 import {
     CardHeader,
     CardRoot,
@@ -62,20 +62,20 @@ export const UserInfoCard = ({
             <StatsRow>
                 <UserStat
                     count={user.followers}
-                    label={USER_INFO.FOLLOWERS}
+                    label={USER_STAT_LABEL.FOLLOWERS}
                     link={followersLink}
                     icon={<PeopleOutlineIcon aria-hidden="true" />}
                 />
 
                 <UserStat
                     count={user.following}
-                    label={USER_INFO.FOLLOWING}
+                    label={USER_STAT_LABEL.FOLLOWING}
                     link={followingLink}
                 />
 
                 <UserStat
                     count={user.publicRepos}
-                    label={USER_INFO.REPOS}
+                    label={USER_STAT_LABEL.REPOS}
                     icon={<FolderOutlinedIcon aria-hidden="true" />}
                 />
             </StatsRow>

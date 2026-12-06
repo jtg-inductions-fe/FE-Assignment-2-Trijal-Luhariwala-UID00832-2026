@@ -1,11 +1,11 @@
-export interface SearchUserItem {
+export interface UserSummary {
     id: number;
     login: string;
     avatarUrl: string;
     profileUrl: string;
 }
 
-export interface User extends SearchUserItem {
+export interface User extends UserSummary {
     name: string | null;
     bio: string | null;
     location: string | null;
@@ -17,14 +17,10 @@ export interface User extends SearchUserItem {
     createdAt: string;
 }
 
-export interface SearchUsersResponse {
-    totalCount: number;
-    items: SearchUserItem[];
-}
-
 export interface PaginatedUsersResponse {
-    items: SearchUserItem[];
+    items: UserSummary[];
     totalPages: number;
+    totalCount?: number;
 }
 
 export type UserConnectionType = 'FOLLOWERS' | 'FOLLOWING';

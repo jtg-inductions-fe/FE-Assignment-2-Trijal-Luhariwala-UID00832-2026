@@ -1,9 +1,9 @@
 export { apiClient, ApiError, setUnauthorizedHandler } from './apiClient';
 export { fetchAuthenticatedUser } from './authService';
 export {
-    mapGitHubSearchUser,
     mapGitHubSearchUsers,
     mapGitHubUser,
+    mapGitHubUserSummary,
 } from './userMapper';
 export {
     checkIsFollowing,

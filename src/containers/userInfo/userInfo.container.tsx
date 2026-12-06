@@ -7,7 +7,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 
 import { NotFoundState, UserInfoCard } from '@components';
-import { ROUTES } from '@constant';
+import { COMMON_ACTIONS, ROUTES } from '@constant';
 import { useBackNavigation } from '@hooks';
 import {
     clearUserDetail,
@@ -115,7 +115,7 @@ export const UserInfoContainer = () => {
                     startIcon={<ArrowBackIcon />}
                     onClick={handleBack}
                 >
-                    {USER_ACTIONS.BACK}
+                    {COMMON_ACTIONS.BACK}
                 </Button>
             </Stack>
 

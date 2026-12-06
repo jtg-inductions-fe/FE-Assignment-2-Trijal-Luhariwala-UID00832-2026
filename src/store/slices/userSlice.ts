@@ -10,12 +10,12 @@ import {
     unfollowUser,
 } from '@services';
 
-import type { SearchUserItem, SearchUsersResponse, User } from '@types';
+import type { PaginatedUsersResponse, User, UserSummary } from '@types';
 
 export interface UserState {
     search: {
         query: string;
-        items: SearchUserItem[];
+        items: UserSummary[];
         totalCount: number;
         currentPage: number;
         hasSearched: boolean;
@@ -65,7 +65,7 @@ const getError = (err: unknown): string =>
     err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC;
 
 export const searchGitHubUsers = createAsyncThunk<
-    SearchUsersResponse,
+    PaginatedUsersResponse,
     { query: string; page: number },
     { state: { user: UserState }; rejectValue: string }
 >(
@@ -175,7 +175,7 @@ const userSlice = createSlice({
                 state.search.query = action.meta.arg.query;
                 state.search.currentPage = action.meta.arg.page;
                 state.search.items = action.payload.items;
-                state.search.totalCount = action.payload.totalCount;
+                state.search.totalCount = action.payload.totalCount ?? 0;
             })
             .addCase(searchGitHubUsers.rejected, (state, action) => {
                 if (state.search.currentRequestId !== action.meta.requestId) {

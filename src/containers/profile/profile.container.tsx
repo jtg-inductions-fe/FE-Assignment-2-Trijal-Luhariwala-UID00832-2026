@@ -1,69 +1,51 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { PageSection } from '@layouts';
 
 import { Alert, Button, CircularProgress, Stack } from '@mui/material';
 
 import { UserInfoCard } from '@components';
-import { ERROR_MESSAGES, ROUTES } from '@constant';
-import { refreshAuthUser, useAppDispatch, useAuth } from '@store';
+import { COMMON_ACTIONS, ROUTES } from '@constant';
+import {
+    clearProfileError,
+    refreshAuthUser,
+    useAppDispatch,
+    useAuth,
+} from '@store';
 
-import { PROFILE_ARIA, PROFILE_CARD } from './profile.constants';
+import { PROFILE_ARIA } from './profile.constants';
 
 /**
  * Container fetching and displaying the authenticated user's profile.
  *
- * Store: Reads the authenticated user from useAuth.
- * Dispatch: Uses useAppDispatch refreshAuthUser on mount.
- * State: Tracks local isLoading, error, and retryCount for profile refresh.
- * Effects: Refreshes GET /user on mount, aborting in-flight requests on unmount.
- * Handlers: handleRetry.
+ * Store: Reads user, isProfileLoading, and profileError from useAuth.
+ * Dispatch: Uses useAppDispatch to dispatch refreshAuthUser and clearProfileError.
+ * Effects: Refreshes GET /user on mount and clearing errors on unmount.
+ * Handlers: loadProfile
  * Renders: Loading spinner, or <PageSection /> with retryable error <Alert /> and <UserInfoCard />.
  */
 export const ProfileContainer = () => {
     const dispatch = useAppDispatch();
-    const { user } = useAuth();
+    const { user, isProfileLoading, profileError } = useAuth();
+    const requestRef = useRef<{ abort: () => void } | null>(null);
 
-    const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
-    const [retryCount, setRetryCount] = useState(0);
+    const loadProfile = useCallback(() => {
+        requestRef.current?.abort();
+        requestRef.current = dispatch(refreshAuthUser());
+    }, [dispatch]);
 
     useEffect(() => {
-        let isCancelled = false;
-        const request = dispatch(refreshAuthUser());
-
-        const loadProfile = async () => {
-            setIsLoading(true);
-            setError(null);
-
-            try {
-                await request.unwrap();
-            } catch (err) {
-                if (!isCancelled) {
-                    setError(
-                        typeof err === 'string' ? err : ERROR_MESSAGES.GENERIC,
-                    );
-                }
-            } finally {
-                if (!isCancelled) {
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        void loadProfile();
+        loadProfile();
 
         return () => {
-            isCancelled = true;
-            request.abort();
+            requestRef.current?.abort();
+            dispatch(clearProfileError());
         };
-    }, [dispatch, retryCount]);
+    }, [dispatch, loadProfile]);
 
-    const handleRetry = () => {
-        setRetryCount((prev) => prev + 1);
-    };
+    const showLoader = !user && (isProfileLoading || !profileError);
 
-    if (!user && isLoading) {
+    if (showLoader) {
         return (
             <Stack
                 flex={1}
@@ -82,9 +64,9 @@ export const ProfileContainer = () => {
             component="section"
             spacing={4}
             aria-label={PROFILE_ARIA.SECTION_LABEL}
-            aria-busy={isLoading}
+            aria-busy={isProfileLoading}
         >
-            {error && (
+            {profileError && (
                 <Alert
                     severity="error"
                     variant="outlined"
@@ -92,13 +74,13 @@ export const ProfileContainer = () => {
                         <Button
                             color="inherit"
                             size="small"
-                            onClick={handleRetry}
+                            onClick={loadProfile}
                         >
-                            {PROFILE_CARD.RETRY}
+                            {COMMON_ACTIONS.RETRY}
                         </Button>
                     }
                 >
-                    {error}
+                    {profileError}
                 </Alert>
             )}
 
