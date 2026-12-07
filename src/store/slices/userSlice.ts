@@ -216,7 +216,15 @@ const userSlice = createSlice({
                         : (action.payload?.message ?? ERROR_MESSAGES.GENERIC);
                 }
             })
-            .addCase(toggleFollowUser.pending, (state) => {
+            .addCase(toggleFollowUser.pending, (state, action) => {
+                if (
+                    !isActiveDetailUser(
+                        state.detail.user,
+                        action.meta.arg.username,
+                    )
+                ) {
+                    return;
+                }
                 state.detail.isFollowLoading = true;
                 state.detail.error = null;
             })

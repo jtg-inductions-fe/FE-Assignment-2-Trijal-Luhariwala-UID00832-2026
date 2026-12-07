@@ -6,13 +6,13 @@ import {
     Typography,
 } from '@mui/material';
 
+import { SuggestionRow } from './suggestionRow.component';
 import {
     SUGGESTIONS_CARD,
     SUGGESTIONS_CARD_ARIA,
 } from './suggestionsCard.constants';
 import { CardRoot, CardRow, SuggestionList } from './suggestionsCard.styles';
 import type { SuggestionsCardProps } from './suggestionsCard.types';
-import { SuggestionRow } from './suggestionsRow.component';
 
 /**
  * Presentational card displaying suggested users to follow.

@@ -77,6 +77,50 @@ export const fetchSuggestionsBatch = createAsyncThunk<
     },
 );
 
+/**
+ * Swaps visible suggestions from the pool and triggers a refill based on the resulting state.
+ */
+export const refreshSuggestionsList = createAsyncThunk<
+    void,
+    void,
+    { state: SuggestionsThunkState }
+>('suggestions/refreshList', async (_, { dispatch, getState }) => {
+    dispatch(refreshSuggestions());
+
+    const { pool, pendingRefresh } = getState().suggestions;
+
+    if (pendingRefresh) {
+        await dispatch(fetchSuggestionsBatch({ background: false }));
+    } else if (pool.length <= APP_CONFIG.SUGGESTIONS_REFILL_THRESHOLD) {
+        void dispatch(fetchSuggestionsBatch({ background: true }));
+    }
+});
+
+/**
+ * Dismisses a suggestion row and triggers one suggestion refill based on new state.
+ */
+export const dismissSuggestionItem = createAsyncThunk<
+    void,
+    number,
+    { state: SuggestionsThunkState }
+>('suggestions/dismissItem', async (userId, { dispatch, getState }) => {
+    const { visibleUsers } = getState().suggestions;
+
+    if (!visibleUsers.some((user) => user.id === userId)) {
+        return;
+    }
+
+    dispatch(dismissSuggestion(userId));
+
+    const { visibleUsers: nextVisible, pool } = getState().suggestions;
+
+    if (nextVisible.length < APP_CONFIG.SUGGESTIONS_VISIBLE) {
+        await dispatch(fetchSuggestionsBatch({ background: false }));
+    } else if (pool.length <= APP_CONFIG.SUGGESTIONS_REFILL_THRESHOLD) {
+        void dispatch(fetchSuggestionsBatch({ background: true }));
+    }
+});
+
 const suggestionsSlice = createSlice({
     name: 'suggestions',
     initialState,
@@ -116,11 +160,13 @@ const suggestionsSlice = createSlice({
                 state.visibleUsers.splice(targetIndex, 1);
             }
         },
+        clearSuggestionsError(state) {
+            state.error = null;
+        },
     },
     extraReducers: (builder) => {
         builder
             .addCase(fetchSuggestionsBatch.pending, (state, action) => {
-                state.hasInitialized = true;
                 state.isRefilling = true;
 
                 if (!action.meta.arg.background) {
@@ -172,6 +218,7 @@ const suggestionsSlice = createSlice({
 
                 state.isLoading = false;
                 state.isRefilling = false;
+                state.hasInitialized = true;
             })
             .addCase(fetchSuggestionsBatch.rejected, (state, action) => {
                 if (!state.isRefilling) {
@@ -193,24 +240,24 @@ const suggestionsSlice = createSlice({
             })
             .addCase(toggleFollowUser.pending, (state, action) => {
                 const { username } = action.meta.arg;
-                state.error = null;
+                const isVisible = state.visibleUsers.some(
+                    (user) => user.login === username,
+                );
 
+                if (isVisible) {
+                    state.error = null;
+                }
                 if (!state.pendingLogins.includes(username)) {
                     state.pendingLogins.push(username);
                 }
             })
             .addCase(toggleFollowUser.fulfilled, (state, action) => {
-                const { username, isFollowing } = action.meta.arg;
+                const { username } = action.meta.arg;
                 state.pendingLogins = state.pendingLogins.filter(
                     (login) => login !== username,
                 );
 
-                const nextFollowed =
-                    typeof action.payload === 'boolean'
-                        ? action.payload
-                        : !isFollowing;
-
-                if (nextFollowed) {
+                if (action.payload) {
                     if (!state.followedLogins.includes(username)) {
                         state.followedLogins.push(username);
                     }
@@ -222,11 +269,14 @@ const suggestionsSlice = createSlice({
             })
             .addCase(toggleFollowUser.rejected, (state, action) => {
                 const { username } = action.meta.arg;
+                const isVisible = state.visibleUsers.some(
+                    (user) => user.login === username,
+                );
                 state.pendingLogins = state.pendingLogins.filter(
                     (login) => login !== username,
                 );
 
-                if (!action.meta.aborted) {
+                if (isVisible && !action.meta.aborted) {
                     state.error = action.payload ?? ERROR_MESSAGES.GENERIC;
                 }
             })
@@ -234,7 +284,7 @@ const suggestionsSlice = createSlice({
     },
 });
 
-export const { refreshSuggestions, dismissSuggestion } =
+export const { refreshSuggestions, dismissSuggestion, clearSuggestionsError } =
     suggestionsSlice.actions;
 
 export const suggestionsReducer = suggestionsSlice.reducer;
