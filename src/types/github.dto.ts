@@ -1,9 +1,12 @@
-export interface GitHubUserResponse {
+export interface GitHubUserSummaryDto {
     id: number;
     login: string;
-    name: string | null;
     avatar_url: string;
     html_url: string;
+}
+
+export interface GitHubUserResponse extends GitHubUserSummaryDto {
+    name: string | null;
     bio: string | null;
     location: string | null;
     blog: string | null;
@@ -16,10 +19,5 @@ export interface GitHubUserResponse {
 
 export interface GitHubSearchUsersResponse {
     total_count: number;
-    items: {
-        id: number;
-        login: string;
-        avatar_url: string;
-        html_url: string;
-    }[];
+    items: GitHubUserSummaryDto[];
 }

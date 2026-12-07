@@ -78,3 +78,9 @@ export const SCALING_FACTOR = 4;
  * @constant
  */
 export const CONTENT_MAX_WIDTH = 2000;
+
+/**
+ * Max width defined for page content.
+ * @constant
+ */
+export const PAGE_SECTION_MAX_WIDTH = 720;

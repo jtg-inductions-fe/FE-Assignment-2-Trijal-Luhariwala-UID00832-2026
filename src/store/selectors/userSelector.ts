@@ -7,7 +7,7 @@ export const selectUserSearch = (state: RootState) => state.user.search;
 export const selectSearchTotalPages = (state: RootState) =>
     Math.ceil(
         Math.min(state.user.search.totalCount, APP_CONFIG.SEARCH_MAX_RESULTS) /
-            APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
+            APP_CONFIG.USERS_PAGE_SIZE,
     );
 
 export const selectUserDetail = (state: RootState) => state.user.detail;

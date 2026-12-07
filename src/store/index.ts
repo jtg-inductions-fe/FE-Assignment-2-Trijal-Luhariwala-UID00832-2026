@@ -6,7 +6,9 @@ import { setUnauthorizedHandler } from '@services';
 import {
     authReducer,
     clearLoggingOut,
+    clearProfileError,
     logout,
+    refreshAuthUser,
     setCredentials,
 } from './slices/authSlice';
 import {
@@ -41,6 +43,19 @@ authListenerMiddleware.startListening({
     },
 });
 
+authListenerMiddleware.startListening({
+    actionCreator: refreshAuthUser.fulfilled,
+    effect: (_action, listenerApi) => {
+        const state = listenerApi.getState() as RootState;
+        const { token, user } = state.auth;
+
+        if (!token || !user) {
+            return;
+        }
+        localStorage.setItem(STORAGE_KEYS.AUTH_USER, JSON.stringify(user));
+    },
+});
+
 export const store = configureStore({
     reducer: {
         user: userReducer,
@@ -59,10 +74,12 @@ export type AppDispatch = typeof store.dispatch;
 
 export {
     clearLoggingOut,
+    clearProfileError,
     clearSearch,
     clearUserDetail,
     fetchUserDetail,
     logout,
+    refreshAuthUser,
     searchGitHubUsers,
     setCredentials,
     toggleFollowUser,

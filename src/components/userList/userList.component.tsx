@@ -2,83 +2,89 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { Button, CircularProgress, Typography } from '@mui/material';
 
-import { APP_CONFIG, getUserDetailRoute } from '@constant';
+import { getUserDetailRoute } from '@constant';
 
+import { USER_LIST, USER_LIST_ARIA } from './userList.constants';
 import {
     ListContainer,
+    ListWrapper,
     LoadingOverlay,
     PaginationBar,
-    ResultRow,
-    ResultsWrapper,
     StatusBox,
     UserAvatar,
     UserGroup,
     UsernameText,
-} from './searchList.styles';
-import type { SearchResultListProps } from './searchList.types';
+    UserRow,
+} from './userList.styles';
+import type { UserListProps } from './userList.types';
 
-export const SearchResultList = ({
+/**
+ * Reusable paginated list of GitHub user rows linking user's detail page.
+ */
+export const UserList = ({
     users,
-    totalCount,
-    query,
     isLoading,
-    hasSearched,
     currentPage,
     totalPages,
+    headerText,
+    emptyTitle,
+    emptySubtitle,
+    paginationLabel = USER_LIST.PAGINATION,
     onPrevPage,
     onNextPage,
-}: SearchResultListProps) => {
+}: UserListProps) => {
     if (isLoading && users.length === 0) {
         return (
-            <ResultsWrapper>
-                <StatusBox role="status" aria-label="Loading users">
+            <ListWrapper>
+                <StatusBox
+                    role="status"
+                    aria-label={USER_LIST_ARIA.LOADING_USER}
+                >
                     <CircularProgress color="secondary" />
                 </StatusBox>
-            </ResultsWrapper>
+            </ListWrapper>
         );
-    }
-
-    if (!hasSearched) {
-        return null;
     }
 
     if (users.length === 0) {
         return (
-            <ResultsWrapper>
+            <ListWrapper>
                 <StatusBox role="status">
-                    <Typography variant="subtitle1">
-                        No users found for &ldquo;{query}&rdquo;
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Try a different username.
-                    </Typography>
+                    <Typography variant="subtitle1">{emptyTitle}</Typography>
+                    {emptySubtitle && (
+                        <Typography variant="body2" color="text.secondary">
+                            {emptySubtitle}
+                        </Typography>
+                    )}
                 </StatusBox>
-            </ResultsWrapper>
+            </ListWrapper>
         );
     }
 
-    const accessibleCount = Math.min(totalCount, APP_CONFIG.SEARCH_MAX_RESULTS);
-    const isCapped = totalCount > APP_CONFIG.SEARCH_MAX_RESULTS;
-
     return (
-        <ResultsWrapper>
-            <Typography variant="body2" color="text.secondary" role="status">
-                {accessibleCount.toLocaleString()}
-                {isCapped ? '+' : ''} {accessibleCount === 1 ? 'user' : 'users'}
-            </Typography>
+        <ListWrapper>
+            {headerText && (
+                <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    role="status"
+                >
+                    {headerText}
+                </Typography>
+            )}
 
             <ListContainer isLoading={isLoading} aria-busy={isLoading}>
                 {isLoading && (
-                    <LoadingOverlay role="status" aria-label="Loading page">
+                    <LoadingOverlay
+                        role="status"
+                        aria-label={USER_LIST_ARIA.LOADING_PAGE}
+                    >
                         <CircularProgress color="secondary" />
                     </LoadingOverlay>
                 )}
 
                 {users.map((user) => (
-                    <ResultRow
-                        key={user.id}
-                        to={getUserDetailRoute(user.login)}
-                    >
+                    <UserRow key={user.id} to={getUserDetailRoute(user.login)}>
                         <UserGroup>
                             <UserAvatar src={user.avatarUrl} alt="" />
                             <UsernameText variant="subtitle1">
@@ -86,12 +92,12 @@ export const SearchResultList = ({
                             </UsernameText>
                         </UserGroup>
                         <ChevronRightIcon aria-hidden="true" />
-                    </ResultRow>
+                    </UserRow>
                 ))}
             </ListContainer>
 
             {totalPages > 1 && (
-                <PaginationBar aria-label="Search results pagination">
+                <PaginationBar aria-label={paginationLabel}>
                     <Button
                         variant="outlined"
                         color="secondary"
@@ -99,10 +105,10 @@ export const SearchResultList = ({
                         onClick={onPrevPage}
                         disabled={isLoading || currentPage <= 1}
                     >
-                        Prev
+                        {USER_LIST.PREV}
                     </Button>
                     <Typography variant="body2" color="text.secondary">
-                        Page {currentPage} of {totalPages}
+                        {USER_LIST.PAGE_NUMBER(currentPage, totalPages)}
                     </Typography>
                     <Button
                         variant="outlined"
@@ -111,10 +117,10 @@ export const SearchResultList = ({
                         onClick={onNextPage}
                         disabled={isLoading || currentPage >= totalPages}
                     >
-                        Next
+                        {USER_LIST.NEXT}
                     </Button>
                 </PaginationBar>
             )}
-        </ResultsWrapper>
+        </ListWrapper>
     );
 };

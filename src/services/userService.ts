@@ -1,25 +1,31 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
-import { cleanUsernameQuery } from '@utils';
+import { cleanUsernameQuery, parseTotalPages } from '@utils';
 
 import { apiClient, ApiError } from './apiClient';
-import { mapGitHubSearchUsers, mapGitHubUser } from './userMapper';
+import {
+    mapGitHubSearchUsers,
+    mapGitHubUser,
+    mapGitHubUserSummary,
+} from './userMapper';
 
 import type {
     GitHubSearchUsersResponse,
     GitHubUserResponse,
-    SearchUsersResponse,
+    GitHubUserSummaryDto,
+    PaginatedUsersResponse,
     User,
+    UserConnectionType,
 } from '@types';
 
 export const searchUsers = async (
     query: string,
     page = 1,
     signal?: AbortSignal,
-): Promise<SearchUsersResponse> => {
+): Promise<PaginatedUsersResponse> => {
     const sanitizedQuery = cleanUsernameQuery(query);
 
     if (!sanitizedQuery) {
-        return { items: [], totalCount: 0 };
+        return { items: [], totalPages: 1, totalCount: 0 };
     }
 
     const { data } = await apiClient.get<GitHubSearchUsersResponse>(
@@ -27,7 +33,7 @@ export const searchUsers = async (
         {
             params: {
                 q: `${sanitizedQuery} in:login`,
-                per_page: APP_CONFIG.SEARCH_RESULTS_PER_PAGE,
+                per_page: APP_CONFIG.USERS_PAGE_SIZE,
                 page,
             },
             signal,
@@ -75,4 +81,40 @@ export const unfollowUser = async (username: string): Promise<void> => {
     await apiClient.delete(
         `${API_ENDPOINTS.FOLLOWING}/${encodeURIComponent(username)}`,
     );
+};
+
+const CONNECTION_ENDPOINTS: Record<UserConnectionType, string> = {
+    FOLLOWERS: API_ENDPOINTS.AUTH_USER_FOLLOWERS,
+    FOLLOWING: API_ENDPOINTS.AUTH_USER_FOLLOWING,
+};
+
+/**
+ * Returns paginated user response from API call
+ * @param type - connection type (FOLLOWERS/FOLLOWING)
+ * @param page - pagination page number
+ * @param signal - optional abort signal controller
+ * @returns - Paginated list of User
+ */
+export const getUserConnections = async (
+    type: UserConnectionType,
+    page = 1,
+    signal?: AbortSignal,
+): Promise<PaginatedUsersResponse> => {
+    const endpoint = CONNECTION_ENDPOINTS[type];
+
+    const { data, headers } = await apiClient.get<GitHubUserSummaryDto[]>(
+        endpoint,
+        {
+            params: {
+                page,
+                per_page: APP_CONFIG.USERS_PAGE_SIZE,
+            },
+            signal,
+        },
+    );
+
+    return {
+        items: data.map(mapGitHubUserSummary),
+        totalPages: parseTotalPages(headers.link, page),
+    };
 };

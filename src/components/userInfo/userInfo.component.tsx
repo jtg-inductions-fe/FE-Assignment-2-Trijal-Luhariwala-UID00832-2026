@@ -8,7 +8,7 @@ import { Typography } from '@mui/material';
 
 import { getSafeHttpUrl } from '@utils';
 
-import { MISSING_DETAIL_TEXT } from './userInfo.constants';
+import { MISSING_DETAIL_TEXT, USER_STAT_LABEL } from './userInfo.constants';
 import {
     CardHeader,
     CardRoot,
@@ -17,18 +17,23 @@ import {
     MetaList,
     MetaRow,
     ProfileAvatar,
-    StatItem,
     StatsRow,
 } from './userInfo.styles';
-import { UserInfoCardProps } from './userInfo.types';
+import type { UserInfoCardProps } from './userInfo.types';
+import { UserStat } from './userStat.component';
 
 /**
  * Card displaying a GitHub user's info and metadata links.
- * @param props - Component props.
- * @param props.user - GitHub user profile data.
- * @param props.actions - Optional header actions slot.
  */
-export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
+export const UserInfoCard = ({
+    user,
+    actions,
+    followersLink,
+    followingLink,
+}: UserInfoCardProps) => {
+    const bio = user.bio?.trim() ?? '';
+    const location = user.location?.trim() ?? '';
+    const email = user.email?.trim() ?? '';
     const blogLabel = user.blog?.trim() ?? '';
     const blogUrl = getSafeHttpUrl(blogLabel);
 
@@ -41,7 +46,7 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                         alt={user.name ?? user.login}
                     />
                     <div>
-                        <Typography variant="h2">
+                        <Typography variant="h2" component="h1">
                             {user.name ?? user.login}
                         </Typography>
                         <Typography variant="subtitle1" color="text.secondary">
@@ -52,37 +57,27 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                 {actions}
             </CardHeader>
 
-            {user.bio && <Typography variant="body1">{user.bio}</Typography>}
+            {bio && <Typography variant="body1">{bio}</Typography>}
 
             <StatsRow>
-                <StatItem>
-                    <PeopleOutlineIcon aria-hidden="true" />
-                    <Typography variant="subtitle1">
-                        {user.followers.toLocaleString()}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Followers
-                    </Typography>
-                </StatItem>
+                <UserStat
+                    count={user.followers}
+                    label={USER_STAT_LABEL.FOLLOWERS}
+                    link={followersLink}
+                    icon={<PeopleOutlineIcon aria-hidden="true" />}
+                />
 
-                <StatItem>
-                    <Typography variant="subtitle1">
-                        {user.following.toLocaleString()}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Following
-                    </Typography>
-                </StatItem>
+                <UserStat
+                    count={user.following}
+                    label={USER_STAT_LABEL.FOLLOWING}
+                    link={followingLink}
+                />
 
-                <StatItem>
-                    <FolderOutlinedIcon aria-hidden="true" />
-                    <Typography variant="subtitle1">
-                        {user.publicRepos.toLocaleString()}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Repos
-                    </Typography>
-                </StatItem>
+                <UserStat
+                    count={user.publicRepos}
+                    label={USER_STAT_LABEL.REPOS}
+                    icon={<FolderOutlinedIcon aria-hidden="true" />}
+                />
             </StatsRow>
 
             <MetaList>
@@ -90,11 +85,9 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
                     <LocationOnOutlinedIcon aria-hidden="true" />
                     <Typography
                         variant="body2"
-                        color={
-                            user.location ? 'text.primary' : 'text.secondary'
-                        }
+                        color={location ? 'text.primary' : 'text.secondary'}
                     >
-                        {user.location ?? MISSING_DETAIL_TEXT}
+                        {location || MISSING_DETAIL_TEXT}
                     </Typography>
                 </MetaRow>
 
@@ -128,10 +121,8 @@ export const UserInfoCard = ({ user, actions }: UserInfoCardProps) => {
 
                 <MetaRow>
                     <EmailOutlinedIcon aria-hidden="true" />
-                    {user.email ? (
-                        <MetaLink href={`mailto:${user.email}`}>
-                            {user.email}
-                        </MetaLink>
+                    {email ? (
+                        <MetaLink href={`mailto:${email}`}>{email}</MetaLink>
                     ) : (
                         <Typography variant="body2" color="text.secondary">
                             {MISSING_DETAIL_TEXT}

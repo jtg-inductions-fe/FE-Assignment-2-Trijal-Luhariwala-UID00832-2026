@@ -4,6 +4,7 @@ import { ROUTES } from '@constant';
 
 import { AuthActionButton, StyledNavLink } from './navbar.styles';
 import type { NavContentProps } from './navbar.types';
+import { NAVBAR_BUTTON_LABEL } from './navbarContent.constants';
 
 export const NavbarContent = ({
     navItems,
@@ -36,7 +37,7 @@ export const NavbarContent = ({
                     fullWidth={fullWidthAction}
                     onClick={handleLogoutClick}
                 >
-                    Logout
+                    {NAVBAR_BUTTON_LABEL.LOGOUT}
                 </AuthActionButton>
             ) : (
                 <AuthActionButton
@@ -46,7 +47,7 @@ export const NavbarContent = ({
                     fullWidth={fullWidthAction}
                     onClick={onItemClick}
                 >
-                    Login
+                    {NAVBAR_BUTTON_LABEL.LOGIN}
                 </AuthActionButton>
             )}
         </>
