@@ -8,6 +8,8 @@ export type { NavbarProps, NavContentProps } from './navbar';
 export { Navbar } from './navbar';
 export type { NotFoundStateProps } from './notFoundState';
 export { NotFoundState } from './notFoundState';
+export type { PageLoaderProps } from './pageLoader';
+export { PageLoader } from './pageLoader';
 export type { SearchBoxProps } from './searchBox';
 export { SearchBox } from './searchBox';
 export type { SuggestionsCardProps } from './suggestionsCard';

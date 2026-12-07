@@ -2,19 +2,19 @@ import { MainLayout } from '@layouts';
 import { Route, Routes } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
-import {
-    Followers,
-    Following,
-    Home,
-    Login,
-    NotFound,
-    Profile,
-    Suggestions,
-    UserInfo,
-} from '@pages';
+import { lazyPage } from '@utils';
 
 import { GuestRoute } from './guestRoute';
 import { ProtectedRoute } from './protectedRoute';
+
+const Home = lazyPage('Home');
+const Login = lazyPage('Login');
+const UserInfo = lazyPage('UserInfo');
+const Profile = lazyPage('Profile');
+const Followers = lazyPage('Followers');
+const Following = lazyPage('Following');
+const Suggestions = lazyPage('Suggestions');
+const NotFound = lazyPage('NotFound');
 
 export const AppRoutes = () => (
     <Routes>

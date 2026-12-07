@@ -1,3 +1,4 @@
+export { lazyPage } from './loader.utils';
 export { parsePageParam, parseTotalPages } from './pagination.utils';
 export { hasFromLocation } from './routes.utils';
 export { cleanUsernameQuery, formatUserCount } from './search.utils';

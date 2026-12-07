@@ -15,15 +15,11 @@ import { loginFormResolver } from './loginForm.utils';
 
 /**
  * Container managing GitHub PAT authentication and storing credentials.
- *
- * Dispatch: Uses useAppDispatch to dispatch setCredentials with token and authenticated user upon login.
- * State: Tracks submitError to separate credential failures from generic/network errors.
- * Form: Uses LoginFormValues with loginFormResolver to manage username, token, validation errors, and isSubmitting.
- * Derived Values: Reads live username and token and map errors into fieldErrors.
- * Handlers: handleUsernameChange, handleTokenChange, onSubmit, handleFormSubmit.
- * Renders: <LoginForm /> with inputs, submission state, errors and event handlers.
  */
 export const LoginFormContainer = () => {
+    /**
+     * Dispatcher
+     */
     const dispatch = useAppDispatch();
     const [submitError, setSubmitError] = useState<{
         message: string;
@@ -51,6 +47,9 @@ export const LoginFormContainer = () => {
         token: errors.token?.message,
     };
 
+    /**
+     * Handlers
+     */
     const handleUsernameChange = (value: string) => {
         setValue('username', value, {
             shouldDirty: true,

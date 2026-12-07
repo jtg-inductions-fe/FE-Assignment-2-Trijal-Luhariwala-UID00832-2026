@@ -23,20 +23,23 @@ import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
 
 /**
  * Container fetching and displaying a GitHub user's profile and follow state.
- *
- * Router: Routes back using the shared useBackNavigate for back navigation.
- * Store: Reads auth state from useAuth and profile state (user, isFollowing, loading, error, isNotFound) via selectUserDetail.
- * Dispatch: Uses useAppDispatch to dispatch fetchUserDetail, clearUserDetail, and toggleFollowUser.
- * Derived Values: Computes isOwnProfile, canFollow, showLoader, and optional followButton.
- * Effects: Fetches user details when username or canFollow changes, aborting and clearing state on cleanup.
- * Handlers: handleBack (navigates to previous route or falls back to ROUTES.HOME) and follow toggle click.
- * Renders: Loading spinner, or profile section with back button, <NotFoundState />, error <Alert />, and <UserInfoCard />.
  */
 export const UserInfoContainer = () => {
     const { username } = useParams<{ username: string }>();
+
+    /**
+     * Handler
+     */
     const handleBack = useBackNavigation(ROUTES.HOME);
+
+    /**
+     * Dispatcher
+     */
     const dispatch = useAppDispatch();
 
+    /**
+     * Hooks
+     */
     const { isAuthenticated, user: authUser } = useAuth();
     const { user, isFollowing, isLoading, isFollowLoading, isNotFound, error } =
         useAppSelector(selectUserDetail);

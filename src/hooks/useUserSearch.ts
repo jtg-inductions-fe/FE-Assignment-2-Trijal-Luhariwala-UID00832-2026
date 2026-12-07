@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useSearchParams } from 'react-router-dom';
 
@@ -38,6 +38,9 @@ export const useUserSearch = () => {
 
     const [inputValue, setInputValue] = useState(urlQuery);
     const [retryCount, setRetryCount] = useState(0);
+    const isUserTypingRef = useRef(false);
+    const canReplaceRef = useRef(false);
+
     const debouncedInput = useDebouncedValue(
         inputValue,
         APP_CONFIG.SEARCH_DEBOUNCE_MS,
@@ -65,6 +68,7 @@ export const useUserSearch = () => {
     );
 
     useEffect(() => {
+        isUserTypingRef.current = false;
         setInputValue((prev) => {
             const trimmedPrev = prev.trim();
             if (trimmedPrev === urlQuery) {
@@ -82,6 +86,10 @@ export const useUserSearch = () => {
     }, [urlQuery]);
 
     useEffect(() => {
+        if (!isUserTypingRef.current) {
+            return;
+        }
+
         const debouncedTrimmed = debouncedInput.trim();
 
         if (debouncedTrimmed !== trimmedInput) {
@@ -95,7 +103,9 @@ export const useUserSearch = () => {
             return;
         }
 
-        updateUrlParams(debouncedTrimmed, 1, true);
+        isUserTypingRef.current = false;
+        updateUrlParams(debouncedTrimmed, 1, canReplaceRef.current);
+        canReplaceRef.current = true;
     }, [debouncedInput, trimmedInput, updateUrlParams, urlQuery]);
 
     useEffect(() => {
@@ -114,17 +124,21 @@ export const useUserSearch = () => {
     }, [dispatch, retryCount, urlPage, urlQuery]);
 
     const handleInputChange = (value: string) => {
+        isUserTypingRef.current = true;
         setInputValue(value);
 
         if (value.trim().length < APP_CONFIG.SEARCH_MIN_LENGTH) {
             if (urlQuery) {
                 updateUrlParams('', 1, true);
+                canReplaceRef.current = false;
             }
             dispatch(clearSearch());
         }
     };
 
     const handleClear = () => {
+        isUserTypingRef.current = false;
+        canReplaceRef.current = false;
         setInputValue('');
         if (urlQuery) {
             updateUrlParams('', 1, true);
@@ -133,9 +147,12 @@ export const useUserSearch = () => {
     };
 
     const handleSubmit = () => {
+        isUserTypingRef.current = false;
+
         if (trimmedInput.length < APP_CONFIG.SEARCH_MIN_LENGTH) {
             if (urlQuery) {
                 updateUrlParams('', 1, true);
+                canReplaceRef.current = false;
             }
             dispatch(clearSearch());
             return;
@@ -143,8 +160,11 @@ export const useUserSearch = () => {
 
         if (trimmedInput !== urlQuery || urlPage !== 1) {
             updateUrlParams(trimmedInput, 1, false);
+            canReplaceRef.current = false;
             return;
         }
+
+        canReplaceRef.current = false;
 
         if (error && !isLoading) {
             setRetryCount((count) => count + 1);
@@ -156,6 +176,8 @@ export const useUserSearch = () => {
             return;
         }
 
+        isUserTypingRef.current = false;
+        canReplaceRef.current = false;
         updateUrlParams(urlQuery, page, false);
     };
 

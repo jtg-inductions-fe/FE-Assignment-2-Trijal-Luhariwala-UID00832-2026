@@ -17,15 +17,16 @@ import { PROFILE_ARIA } from './profile.constants';
 
 /**
  * Container fetching and displaying the authenticated user's profile.
- *
- * Store: Reads user, isProfileLoading, and profileError from useAuth.
- * Dispatch: Uses useAppDispatch to dispatch refreshAuthUser and clearProfileError.
- * Effects: Refreshes GET /user on mount and clearing errors on unmount.
- * Handlers: loadProfile
- * Renders: Loading spinner, or <PageSection /> with retryable error <Alert /> and <UserInfoCard />.
  */
 export const ProfileContainer = () => {
+    /**
+     * Dispatchers
+     */
     const dispatch = useAppDispatch();
+
+    /**
+     * Hooks
+     */
     const { user, isProfileLoading, profileError } = useAuth();
     const requestRef = useRef<{ abort: () => void } | null>(null);
 
