@@ -13,7 +13,9 @@
         "preview": "vite preview",
         "prettier": "npx prettier --write ./",
         "postinstall": "husky install",
-        "pre-commit": "npm run lint"
+        "pre-commit": "npm run lint",
+        "test": "vitest run",
+        "test:watch": "vitest"
     },
     "dependencies": {
         "@emotion/react": "11.14.0",
@@ -42,6 +44,7 @@
         "eslint-plugin-react-refresh": "0.4.18",
         "eslint-plugin-simple-import-sort": "12.1.1",
         "globals": "15.14.0",
+        "happy-dom": "^17.0.0",
         "husky": "9.1.7",
         "lint-staged": "15.4.1",
         "prettier": "3.4.2",
@@ -51,7 +54,8 @@
         "typescript-eslint": "8.21.0",
         "vite": "6.0.11",
         "vite-plugin-image-optimizer": "1.1.8",
-        "vite-tsconfig-paths": "5.1.4"
+        "vite-tsconfig-paths": "5.1.4",
+        "vitest": "^3.2.4"
     },
     "packageManager": "yarn@4.18.1"
 }
