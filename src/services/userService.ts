@@ -1,7 +1,8 @@
 import { API_ENDPOINTS, APP_CONFIG } from '@constant';
 import { cleanUsernameQuery, parseTotalPages } from '@utils';
 
-import { apiClient, ApiError } from './apiClient';
+import { apiClient } from './apiClient';
+import { ApiError } from './error';
 import {
     mapGitHubSearchUsers,
     mapGitHubUser,
@@ -15,6 +16,7 @@ import type {
     PaginatedUsersResponse,
     User,
     UserConnectionType,
+    UserSummary,
 } from '@types';
 
 export const searchUsers = async (
@@ -117,4 +119,28 @@ export const getUserConnections = async (
         items: data.map(mapGitHubUserSummary),
         totalPages: parseTotalPages(headers.link, page),
     };
+};
+
+/**
+ * Fetches a batch of GitHub users whose numeric ID is greater than since to populate the suggestions pool.
+ * @param since - User ID cursor; returns users with id > since
+ * @param signal - Optional abort signal to cancel the request
+ * @returns List of mapped user summaries
+ */
+export const getUserSuggestions = async (
+    since: number,
+    signal?: AbortSignal,
+): Promise<UserSummary[]> => {
+    const { data } = await apiClient.get<GitHubUserSummaryDto[]>(
+        API_ENDPOINTS.USERS,
+        {
+            params: {
+                since,
+                per_page: APP_CONFIG.SUGGESTIONS_BATCH,
+            },
+            signal,
+        },
+    );
+
+    return data.map(mapGitHubUserSummary);
 };

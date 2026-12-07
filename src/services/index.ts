@@ -1,5 +1,6 @@
-export { apiClient, ApiError, setUnauthorizedHandler } from './apiClient';
+export { apiClient, setUnauthorizedHandler } from './apiClient';
 export { fetchAuthenticatedUser } from './authService';
+export { ApiError, getErrorMessage } from './error';
 export {
     mapGitHubSearchUsers,
     mapGitHubUser,
@@ -10,6 +11,7 @@ export {
     followUser,
     getUserByUsername,
     getUserConnections,
+    getUserSuggestions,
     searchUsers,
     unfollowUser,
 } from './userService';

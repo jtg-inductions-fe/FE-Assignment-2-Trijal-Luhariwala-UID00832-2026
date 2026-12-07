@@ -12,6 +12,12 @@ import {
     setCredentials,
 } from './slices/authSlice';
 import {
+    dismissSuggestion,
+    fetchSuggestionsBatch,
+    refreshSuggestions,
+    suggestionsReducer,
+} from './slices/suggestionsSlice';
+import {
     clearSearch,
     clearUserDetail,
     fetchUserDetail,
@@ -60,6 +66,7 @@ export const store = configureStore({
     reducer: {
         user: userReducer,
         auth: authReducer,
+        suggestions: suggestionsReducer,
     },
     middleware: (getDefaultMiddleware) =>
         getDefaultMiddleware().prepend(authListenerMiddleware.middleware),
@@ -77,9 +84,12 @@ export {
     clearProfileError,
     clearSearch,
     clearUserDetail,
+    dismissSuggestion,
+    fetchSuggestionsBatch,
     fetchUserDetail,
     logout,
     refreshAuthUser,
+    refreshSuggestions,
     searchGitHubUsers,
     setCredentials,
     toggleFollowUser,

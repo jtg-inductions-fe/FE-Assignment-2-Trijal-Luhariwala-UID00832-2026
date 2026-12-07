@@ -5,6 +5,7 @@ import {
     ApiError,
     checkIsFollowing,
     followUser,
+    getErrorMessage,
     getUserByUsername,
     searchUsers,
     unfollowUser,
@@ -61,9 +62,6 @@ interface RejectValue {
     isNotFound: boolean;
 }
 
-const getError = (err: unknown): string =>
-    err instanceof ApiError ? err.message : ERROR_MESSAGES.GENERIC;
-
 export const searchGitHubUsers = createAsyncThunk<
     PaginatedUsersResponse,
     { query: string; page: number },
@@ -77,7 +75,7 @@ export const searchGitHubUsers = createAsyncThunk<
             if (signal.aborted) {
                 throw err;
             }
-            return rejectWithValue(getError(err));
+            return rejectWithValue(getErrorMessage(err));
         }
     },
     {
@@ -117,7 +115,7 @@ export const fetchUserDetail = createAsyncThunk<
             }
             const isNotFound = err instanceof ApiError && err.status === 404;
             return rejectWithValue({
-                message: getError(err),
+                message: getErrorMessage(err),
                 isNotFound,
             });
         }
@@ -139,7 +137,7 @@ export const toggleFollowUser = createAsyncThunk<
             await followUser(username);
             return true;
         } catch (err) {
-            return rejectWithValue(getError(err));
+            return rejectWithValue(getErrorMessage(err));
         }
     },
 );
@@ -218,7 +216,15 @@ const userSlice = createSlice({
                         : (action.payload?.message ?? ERROR_MESSAGES.GENERIC);
                 }
             })
-            .addCase(toggleFollowUser.pending, (state) => {
+            .addCase(toggleFollowUser.pending, (state, action) => {
+                if (
+                    !isActiveDetailUser(
+                        state.detail.user,
+                        action.meta.arg.username,
+                    )
+                ) {
+                    return;
+                }
                 state.detail.isFollowLoading = true;
                 state.detail.error = null;
             })

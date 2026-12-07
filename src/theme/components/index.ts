@@ -1,4 +1,4 @@
-import type { Components } from '@mui/material/styles';
+import type { Components, Theme } from '@mui/material/styles';
 
 // Local Font files
 import InterBoldTtf from '@assets/fonts/inter/inter-bold.ttf';
@@ -10,9 +10,9 @@ import InterMediumWoff2 from '@assets/fonts/inter/inter-medium.woff2';
 import InterRegularTtf from '@assets/fonts/inter/inter-regular.ttf';
 import InterRegularWoff2 from '@assets/fonts/inter/inter-regular.woff2';
 
-export const components: Components = {
+export const components: Components<Omit<Theme, 'components'>> = {
     MuiCssBaseline: {
-        styleOverrides: `
+        styleOverrides: (theme) => `
             html {
               font-size: 62.5%;
               height: 100%;
@@ -52,6 +52,10 @@ export const components: Components = {
               font-weight: 700;
               src: url(${InterBoldWoff2}) format('woff2'), 
               url(${InterBoldTtf}) format('truetype');
+            }
+            a:focus-visible {
+              outline: ${theme.mixins.toRem(2)} solid ${theme.palette.primary.main};
+              outline-offset: ${theme.mixins.toRem(2)};
             }`,
     },
 };

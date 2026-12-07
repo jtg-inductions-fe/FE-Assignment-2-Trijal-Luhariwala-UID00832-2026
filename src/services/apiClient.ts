@@ -2,6 +2,8 @@ import axios, { type AxiosResponse } from 'axios';
 
 import { APP_CONFIG, ERROR_MESSAGES, STORAGE_KEYS } from '@constant';
 
+import { ApiError } from './error';
+
 declare module 'axios' {
     export interface InternalAxiosRequestConfig {
         usedStoredToken?: boolean;
@@ -21,16 +23,6 @@ export const setUnauthorizedHandler = (
 ): void => {
     onUnauthorizedHandler = handler;
 };
-
-export class ApiError extends Error {
-    readonly status: number | null;
-
-    constructor(message: string, status: number | null = null) {
-        super(message);
-        this.name = 'ApiError';
-        this.status = status;
-    }
-}
 
 const isRateLimitResponse = (
     response: AxiosResponse<GitHubErrorBody>,
