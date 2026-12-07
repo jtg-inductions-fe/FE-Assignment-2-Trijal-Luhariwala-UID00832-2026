@@ -1,6 +1,6 @@
-import { SuggestionsCardContainer } from '@containers';
+import { SuggestionsContainer } from '@containers';
 
 /**
  * Page displaying suggested accounts to follow.
  */
-export const Suggestions = () => <SuggestionsCardContainer />;
+export const Suggestions = () => <SuggestionsContainer />;

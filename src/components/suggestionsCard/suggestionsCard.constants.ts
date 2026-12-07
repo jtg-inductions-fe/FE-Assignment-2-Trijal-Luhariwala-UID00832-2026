@@ -3,11 +3,13 @@ export const SUGGESTIONS_CARD = {
     REFRESH: 'Refresh',
     EMPTY: 'No suggestions available right now. Try refreshing.',
     FOLLOW: 'Follow',
-    FOLLOWING: 'Following',
+    UNFOLLOW: 'Unfollow',
 } as const;
 
 export const SUGGESTIONS_CARD_ARIA = {
-    SECTION_LABEL: 'Who to follow',
+    SECTION_LABEL: 'Suggested users to follow',
     LOADING: 'Loading suggestions',
     DISMISS: (username: string) => `Dismiss ${username}`,
+    FOLLOW: (username: string) => `Follow ${username}`,
+    UNFOLLOW: (username: string) => `Unfollow ${username}`,
 } as const;

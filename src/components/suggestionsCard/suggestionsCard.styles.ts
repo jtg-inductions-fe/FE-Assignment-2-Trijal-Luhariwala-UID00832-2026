@@ -1,6 +1,6 @@
 import { Link as RouterLink } from 'react-router-dom';
 
-import { Avatar, Paper, Stack, type StackProps } from '@mui/material';
+import { Button, Paper, Stack, type StackProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 export const CardRoot = styled(Paper)(({ theme }) => ({
@@ -8,12 +8,6 @@ export const CardRoot = styled(Paper)(({ theme }) => ({
     overflow: 'hidden',
     border: `${theme.mixins.toRem(1)} solid ${theme.palette.divider}`,
     borderRadius: theme.shape.borderRadius,
-}));
-
-export const UserAvatar = styled(Avatar)(({ theme }) => ({
-    width: theme.mixins.toRem(48),
-    height: theme.mixins.toRem(48),
-    flexShrink: 0,
 }));
 
 export const SuggestionList = styled(Stack)<StackProps<'ul'>>({
@@ -32,8 +26,21 @@ export const UsernameLink = styled(RouterLink)(({ theme }) => ({
         color: theme.palette.primary.main,
         textDecoration: 'underline',
     },
-    '&:focus-visible': {
-        outline: `${theme.mixins.toRem(2)} solid ${theme.palette.primary.main}`,
-        outlineOffset: theme.mixins.toRem(2),
-    },
 }));
+
+export const FollowButton = styled(Button)(({ theme }) => ({
+    minWidth: theme.mixins.toRem(108),
+}));
+
+export const CardRow = styled(Stack)(({ theme }) => ({
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: theme.spacing(2),
+    padding: theme.spacing(2.5, 3),
+})) as typeof Stack;
+
+export const InlineGroup = styled(Stack)({
+    flexDirection: 'row',
+    alignItems: 'center',
+});

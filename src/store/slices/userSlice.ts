@@ -5,11 +5,11 @@ import {
     ApiError,
     checkIsFollowing,
     followUser,
+    getErrorMessage,
     getUserByUsername,
     searchUsers,
     unfollowUser,
 } from '@services';
-import { getError } from '@utils';
 
 import type { PaginatedUsersResponse, User, UserSummary } from '@types';
 
@@ -75,7 +75,7 @@ export const searchGitHubUsers = createAsyncThunk<
             if (signal.aborted) {
                 throw err;
             }
-            return rejectWithValue(getError(err));
+            return rejectWithValue(getErrorMessage(err));
         }
     },
     {
@@ -115,7 +115,7 @@ export const fetchUserDetail = createAsyncThunk<
             }
             const isNotFound = err instanceof ApiError && err.status === 404;
             return rejectWithValue({
-                message: getError(err),
+                message: getErrorMessage(err),
                 isNotFound,
             });
         }
@@ -137,7 +137,7 @@ export const toggleFollowUser = createAsyncThunk<
             await followUser(username);
             return true;
         } catch (err) {
-            return rejectWithValue(getError(err));
+            return rejectWithValue(getErrorMessage(err));
         }
     },
 );
