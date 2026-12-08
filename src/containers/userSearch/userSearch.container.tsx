@@ -11,9 +11,6 @@ import { SEARCH_ARIA, SEARCH_RESULT } from './userSearch.constants';
 
 /**
  * Container for Github user search with search box and users list.
- *
- * Hook: Uses useUserSearch to manage search query, results, pagination, loading, validation, and error state.
- * Renders: Search section with SearchBox, short-query status hint, error Alert, and UserList.
  */
 export const UserSearchContainer = () => {
     const {

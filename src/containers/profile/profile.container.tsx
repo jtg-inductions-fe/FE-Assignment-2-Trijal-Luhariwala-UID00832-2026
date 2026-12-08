@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { PageSection } from '@layouts';
 
-import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 
-import { UserInfoCard } from '@components';
+import { PageLoader, UserInfoCard } from '@components';
 import { COMMON_ACTIONS, ROUTES } from '@constant';
 import {
     clearProfileError,
@@ -17,15 +17,16 @@ import { PROFILE_ARIA } from './profile.constants';
 
 /**
  * Container fetching and displaying the authenticated user's profile.
- *
- * Store: Reads user, isProfileLoading, and profileError from useAuth.
- * Dispatch: Uses useAppDispatch to dispatch refreshAuthUser and clearProfileError.
- * Effects: Refreshes GET /user on mount and clearing errors on unmount.
- * Handlers: loadProfile
- * Renders: Loading spinner, or <PageSection /> with retryable error <Alert /> and <UserInfoCard />.
  */
 export const ProfileContainer = () => {
+    /**
+     * Dispatchers
+     */
     const dispatch = useAppDispatch();
+
+    /**
+     * Hooks
+     */
     const { user, isProfileLoading, profileError } = useAuth();
     const requestRef = useRef<{ abort: () => void } | null>(null);
 
@@ -46,17 +47,7 @@ export const ProfileContainer = () => {
     const showLoader = !user && (isProfileLoading || !profileError);
 
     if (showLoader) {
-        return (
-            <Stack
-                flex={1}
-                alignItems="center"
-                justifyContent="center"
-                role="status"
-                aria-label={PROFILE_ARIA.LOADING}
-            >
-                <CircularProgress color="secondary" />
-            </Stack>
-        );
+        return <PageLoader message={PROFILE_ARIA.LOADING} />;
     }
 
     return (

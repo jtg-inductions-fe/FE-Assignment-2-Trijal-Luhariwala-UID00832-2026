@@ -8,17 +8,16 @@ import { clearLoggingOut, logout, useAppDispatch, useAuth } from '@store';
 
 /**
  * Container managing navigation bar state, mobile drawer, and logout flow.
- *
- * State: Tracks mobileOpen to toggle the mobile navigation drawer.
- * Router: Uses useLocation and useNavigate to watch the active path and redirect on logout.
- * Auth: Reads isAuthenticated and isLoggingOut from useAuth.
- * Dispatch: Uses useAppDispatch to dispatch logout and clearLoggingOut.
- * Effects: Clears isLoggingOut once navigation reaches ROUTES.HOME.
- * Handlers: handleOpenDrawer, handleCloseDrawer, handleLogout.
- * Renders: <Navbar /> with auth status, drawer state, and action handlers.
  */
 export const NavbarContainer = () => {
+    /**
+     * State
+     */
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    /**
+     * Hooks
+     */
     const location = useLocation();
     const navigate = useNavigate();
     const dispatch = useAppDispatch();
@@ -30,6 +29,9 @@ export const NavbarContainer = () => {
         }
     }, [dispatch, isLoggingOut, location.pathname]);
 
+    /**
+     * Handlers
+     */
     const handleOpenDrawer = () => {
         setMobileOpen(true);
     };

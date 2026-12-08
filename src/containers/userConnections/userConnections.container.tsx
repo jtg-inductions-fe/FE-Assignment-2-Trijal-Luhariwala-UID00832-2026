@@ -12,15 +12,18 @@ import type { UserConnectionsContainerProps } from './userConnections.types';
 
 /**
  * Container managing paginated followers or following lists.
- *
- * Hooks: Uses useUserConnections for fetching/pagination and useBackNavigation(ROUTES.PROFILE) for back navigation.
- * Handlers: handlePageChange, handleRetry, handleBack.
- * Renders: <PageSection /> with back button, heading, retryable error <Alert />, and <UserList />.
  */
 export const UserConnectionsContainer = ({
     type,
 }: UserConnectionsContainerProps) => {
+    /**
+     * Copy of the readonly content
+     */
     const copy = CONNECTION_COPY[type];
+
+    /**
+     * Handler
+     */
     const handleBack = useBackNavigation(ROUTES.PROFILE);
     const {
         users,

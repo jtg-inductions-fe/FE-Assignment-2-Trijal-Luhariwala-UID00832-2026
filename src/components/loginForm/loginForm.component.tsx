@@ -21,6 +21,7 @@ import {
 } from './loginForm.constants';
 import {
     CardHeader,
+    FormFields,
     LoginCard,
     LoginWrapper,
     StyledForm,
@@ -70,60 +71,62 @@ export const LoginForm = ({
                 )}
 
                 <StyledForm onSubmit={handleSubmit}>
-                    <LoginField
-                        label={LOGIN_CARD.LABEL_USERNAME}
-                        type="text"
-                        value={username}
-                        onChange={onUsernameChange}
-                        placeholder={LOGIN_CARD.PLACEHOLDER_USERNAME}
-                        autoComplete="username"
-                        disabled={isLoading}
-                        hasError={hasCredentialError}
-                        errorMessage={fieldErrors.username}
-                    />
+                    <FormFields>
+                        <LoginField
+                            label={LOGIN_CARD.LABEL_USERNAME}
+                            type="text"
+                            value={username}
+                            onChange={onUsernameChange}
+                            placeholder={LOGIN_CARD.PLACEHOLDER_USERNAME}
+                            autoComplete="username"
+                            disabled={isLoading}
+                            hasError={hasCredentialError}
+                            errorMessage={fieldErrors.username}
+                        />
 
-                    <LoginField
-                        label={LOGIN_CARD.LABEL_TOKEN}
-                        headerAction={
-                            <Link
-                                href={GITHUB_TOKENS_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                variant="body2"
-                                underline="hover"
-                            >
-                                {LOGIN_CARD.GENERATE_TOKEN}
-                            </Link>
-                        }
-                        type={showToken ? 'text' : 'password'}
-                        value={token}
-                        onChange={onTokenChange}
-                        placeholder={LOGIN_CARD.PLACEHOLDER_TOKEN}
-                        autoComplete="off"
-                        disabled={isLoading}
-                        hasError={hasCredentialError}
-                        errorMessage={fieldErrors.token}
-                        endAdornment={
-                            <InputAdornment position="end">
-                                <IconButton
-                                    onClick={() =>
-                                        setShowToken((prev) => !prev)
-                                    }
-                                    aria-label={LOGIN_CARD_ARIA.SHOW_TOKEN}
-                                    aria-pressed={showToken}
-                                    edge="end"
-                                    size="small"
-                                    disabled={isLoading}
+                        <LoginField
+                            label={LOGIN_CARD.LABEL_TOKEN}
+                            headerAction={
+                                <Link
+                                    href={GITHUB_TOKENS_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    variant="body2"
+                                    underline="hover"
                                 >
-                                    {showToken ? (
-                                        <VisibilityOffOutlinedIcon fontSize="small" />
-                                    ) : (
-                                        <VisibilityOutlinedIcon fontSize="small" />
-                                    )}
-                                </IconButton>
-                            </InputAdornment>
-                        }
-                    />
+                                    {LOGIN_CARD.GENERATE_TOKEN}
+                                </Link>
+                            }
+                            type={showToken ? 'text' : 'password'}
+                            value={token}
+                            onChange={onTokenChange}
+                            placeholder={LOGIN_CARD.PLACEHOLDER_TOKEN}
+                            autoComplete="off"
+                            disabled={isLoading}
+                            hasError={hasCredentialError}
+                            errorMessage={fieldErrors.token}
+                            endAdornment={
+                                <InputAdornment position="end">
+                                    <IconButton
+                                        onClick={() =>
+                                            setShowToken((prev) => !prev)
+                                        }
+                                        aria-label={LOGIN_CARD_ARIA.SHOW_TOKEN}
+                                        aria-pressed={showToken}
+                                        edge="end"
+                                        size="small"
+                                        disabled={isLoading}
+                                    >
+                                        {showToken ? (
+                                            <VisibilityOffOutlinedIcon fontSize="small" />
+                                        ) : (
+                                            <VisibilityOutlinedIcon fontSize="small" />
+                                        )}
+                                    </IconButton>
+                                </InputAdornment>
+                            }
+                        />
+                    </FormFields>
 
                     <Button
                         type="submit"

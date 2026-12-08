@@ -4,9 +4,9 @@ import { PageSection } from '@layouts';
 import { useParams } from 'react-router-dom';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { Alert, Button, Stack } from '@mui/material';
 
-import { NotFoundState, UserInfoCard } from '@components';
+import { NotFoundState, PageLoader, UserInfoCard } from '@components';
 import { COMMON_ACTIONS, ROUTES } from '@constant';
 import { useBackNavigation } from '@hooks';
 import {
@@ -23,20 +23,23 @@ import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
 
 /**
  * Container fetching and displaying a GitHub user's profile and follow state.
- *
- * Router: Routes back using the shared useBackNavigate for back navigation.
- * Store: Reads auth state from useAuth and profile state (user, isFollowing, loading, error, isNotFound) via selectUserDetail.
- * Dispatch: Uses useAppDispatch to dispatch fetchUserDetail, clearUserDetail, and toggleFollowUser.
- * Derived Values: Computes isOwnProfile, canFollow, showLoader, and optional followButton.
- * Effects: Fetches user details when username or canFollow changes, aborting and clearing state on cleanup.
- * Handlers: handleBack (navigates to previous route or falls back to ROUTES.HOME) and follow toggle click.
- * Renders: Loading spinner, or profile section with back button, <NotFoundState />, error <Alert />, and <UserInfoCard />.
  */
 export const UserInfoContainer = () => {
     const { username } = useParams<{ username: string }>();
+
+    /**
+     * Handler
+     */
     const handleBack = useBackNavigation(ROUTES.HOME);
+
+    /**
+     * Dispatcher
+     */
     const dispatch = useAppDispatch();
 
+    /**
+     * Hooks
+     */
     const { isAuthenticated, user: authUser } = useAuth();
     const { user, isFollowing, isLoading, isFollowLoading, isNotFound, error } =
         useAppSelector(selectUserDetail);
@@ -70,17 +73,7 @@ export const UserInfoContainer = () => {
         !user && (isLoading || (Boolean(username) && !error && !isNotFound));
 
     if (showLoader) {
-        return (
-            <Stack
-                flex={1}
-                alignItems="center"
-                justifyContent="center"
-                role="status"
-                aria-label={USER_INFO_ARIA.LOADING}
-            >
-                <CircularProgress color="secondary" />
-            </Stack>
-        );
+        return <PageLoader message={USER_INFO_ARIA.LOADING} />;
     }
 
     const followButton =
