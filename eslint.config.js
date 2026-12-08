@@ -27,7 +27,11 @@ export default tseslint.config(
             globals: globals.browser,
             /* Specify JSX parsing option for ESLint */
             parserOptions: {
-                project: ['./tsconfig.node.json', './tsconfig.app.json'],
+                project: [
+                    './tsconfig.node.json',
+                    './tsconfig.app.json',
+                    './tsconfig.test.json',
+                ],
                 tsconfigRootDir: import.meta.dirname,
                 ecmaFeatures: {
                     jsx: true,
