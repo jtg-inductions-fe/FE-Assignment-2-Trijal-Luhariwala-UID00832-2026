@@ -1,38 +1,29 @@
-import type { SxProps, Theme } from '@mui/material';
+import { Box, styled, Typography } from '@mui/material';
 
-export const pageLoaderShellSx: SxProps<Theme> = {
+export const PageLoaderContainer = styled(Box)(({ theme }) => ({
     display: 'flex',
-    flexDirection: 'column',
+    flex: 1,
     minHeight: '100%',
-    flex: 1,
-    bgcolor: 'background.default',
-};
-
-export const pageLoaderContainerSx: SxProps<Theme> = {
-    display: 'flex',
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    p: 3,
-};
+    padding: theme.spacing(3),
+}));
 
-export const pageLoaderCardSx: SxProps<Theme> = {
+export const PageLoaderCard = styled(Box)(({ theme }) => ({
     display: 'flex',
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
-    px: 5,
-    py: 4,
-    borderRadius: 2,
-    bgcolor: 'background.paper',
-    border: 1,
-    borderColor: 'divider',
-    boxShadow: 6,
-};
+    gap: theme.spacing(2),
+    padding: theme.spacing(4, 5),
+    borderRadius: Number(theme.shape.borderRadius) * 2,
+    backgroundColor: theme.palette.background.paper,
+    border: `1px solid ${theme.palette.divider}`,
+    boxShadow: theme.shadows[6],
+}));
 
-export const pageLoaderTextSx: SxProps<Theme> = {
-    color: 'text.secondary',
-    fontWeight: 500,
+export const PageLoaderText = styled(Typography)(({ theme }) => ({
+    color: theme.palette.text.secondary,
+    fontWeight: theme.typography.fontWeightMedium,
     letterSpacing: '0.02em',
-};
+}));

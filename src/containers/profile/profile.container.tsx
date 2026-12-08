@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import { PageSection } from '@layouts';
 
-import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { Alert, Button } from '@mui/material';
 
-import { UserInfoCard } from '@components';
+import { PageLoader, UserInfoCard } from '@components';
 import { COMMON_ACTIONS, ROUTES } from '@constant';
 import {
     clearProfileError,
@@ -47,17 +47,7 @@ export const ProfileContainer = () => {
     const showLoader = !user && (isProfileLoading || !profileError);
 
     if (showLoader) {
-        return (
-            <Stack
-                flex={1}
-                alignItems="center"
-                justifyContent="center"
-                role="status"
-                aria-label={PROFILE_ARIA.LOADING}
-            >
-                <CircularProgress color="secondary" />
-            </Stack>
-        );
+        return <PageLoader message={PROFILE_ARIA.LOADING} />;
     }
 
     return (

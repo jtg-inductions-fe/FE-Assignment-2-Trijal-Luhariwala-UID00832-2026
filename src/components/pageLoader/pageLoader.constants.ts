@@ -1,3 +1,3 @@
 export const PAGE_LOADER = {
-    MESSGAE: 'Loading...',
+    MESSAGE: 'Loading...',
 } as const;

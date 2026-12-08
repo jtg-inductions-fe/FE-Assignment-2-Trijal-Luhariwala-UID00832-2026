@@ -15,9 +15,11 @@ import { parsePageParam } from '@utils';
 
 import { useDebouncedValue } from './useDebouncedValue';
 
+type UrlHistoryMode = 'push' | 'replace' | 'debounce';
+
 /**
- * Manages Github user search state, query params, and pagination.
- * @returns Search results, loading or error state, and input/pagination handler.
+ * Manages GitHub user search state, query params, and pagination.
+ * @returns Search results, loading or error state, and input/pagination handlers.
  */
 export const useUserSearch = () => {
     const dispatch = useAppDispatch();
@@ -35,11 +37,13 @@ export const useUserSearch = () => {
 
     const urlQuery = (searchParams.get('q') ?? '').trim();
     const urlPage = parsePageParam(searchParams.get('page'));
+    const currentUrlKey = `${urlQuery}\0${urlPage}`;
 
     const [inputValue, setInputValue] = useState(urlQuery);
     const [retryCount, setRetryCount] = useState(0);
     const isUserTypingRef = useRef(false);
     const canReplaceRef = useRef(false);
+    const pendingUrlKeyRef = useRef<string | null>(null);
 
     const debouncedInput = useDebouncedValue(
         inputValue,
@@ -51,11 +55,34 @@ export const useUserSearch = () => {
         trimmedInput.length > 0 &&
         trimmedInput.length < APP_CONFIG.SEARCH_MIN_LENGTH;
 
-    const updateUrlParams = useCallback(
-        (nextQuery: string, nextPage = 1, replace = false) => {
+    const syncUrl = useCallback(
+        (
+            nextQuery: string,
+            nextPage = 1,
+            mode: UrlHistoryMode = 'push',
+        ): boolean => {
+            const normalizedPage = nextQuery ? nextPage : 1;
+            const nextUrlKey = `${nextQuery}\0${normalizedPage}`;
+            const replace =
+                mode === 'debounce'
+                    ? canReplaceRef.current
+                    : mode === 'replace';
+
+            isUserTypingRef.current = false;
+
+            if (nextUrlKey === currentUrlKey) {
+                if (mode !== 'debounce') {
+                    canReplaceRef.current = false;
+                }
+                return false;
+            }
+
+            canReplaceRef.current = mode === 'debounce';
+            pendingUrlKeyRef.current = nextUrlKey;
+
             if (!nextQuery) {
                 setSearchParams({}, { replace });
-                return;
+                return true;
             }
 
             const params: Record<string, string> = { q: nextQuery };
@@ -63,27 +90,22 @@ export const useUserSearch = () => {
                 params.page = String(nextPage);
             }
             setSearchParams(params, { replace });
+            return true;
         },
-        [setSearchParams],
+        [currentUrlKey, setSearchParams],
     );
 
     useEffect(() => {
+        if (pendingUrlKeyRef.current === currentUrlKey) {
+            pendingUrlKeyRef.current = null;
+            return;
+        }
+
+        pendingUrlKeyRef.current = null;
         isUserTypingRef.current = false;
-        setInputValue((prev) => {
-            const trimmedPrev = prev.trim();
-            if (trimmedPrev === urlQuery) {
-                return prev;
-            }
-            if (
-                !urlQuery &&
-                trimmedPrev.length > 0 &&
-                trimmedPrev.length < APP_CONFIG.SEARCH_MIN_LENGTH
-            ) {
-                return prev;
-            }
-            return urlQuery;
-        });
-    }, [urlQuery]);
+        canReplaceRef.current = false;
+        setInputValue(urlQuery);
+    }, [currentUrlKey, urlQuery]);
 
     useEffect(() => {
         if (!isUserTypingRef.current) {
@@ -103,10 +125,8 @@ export const useUserSearch = () => {
             return;
         }
 
-        isUserTypingRef.current = false;
-        updateUrlParams(debouncedTrimmed, 1, canReplaceRef.current);
-        canReplaceRef.current = true;
-    }, [debouncedInput, trimmedInput, updateUrlParams, urlQuery]);
+        syncUrl(debouncedTrimmed, 1, 'debounce');
+    }, [debouncedInput, syncUrl, trimmedInput, urlQuery]);
 
     useEffect(() => {
         if (urlQuery.length < APP_CONFIG.SEARCH_MIN_LENGTH) {
@@ -124,49 +144,32 @@ export const useUserSearch = () => {
     }, [dispatch, retryCount, urlPage, urlQuery]);
 
     const handleInputChange = (value: string) => {
-        isUserTypingRef.current = true;
         setInputValue(value);
 
         if (value.trim().length < APP_CONFIG.SEARCH_MIN_LENGTH) {
-            if (urlQuery) {
-                updateUrlParams('', 1, true);
-                canReplaceRef.current = false;
-            }
+            syncUrl('', 1, 'replace');
             dispatch(clearSearch());
+            return;
         }
+
+        isUserTypingRef.current = true;
     };
 
     const handleClear = () => {
-        isUserTypingRef.current = false;
-        canReplaceRef.current = false;
         setInputValue('');
-        if (urlQuery) {
-            updateUrlParams('', 1, true);
-        }
+        syncUrl('', 1, 'replace');
         dispatch(clearSearch());
     };
 
     const handleSubmit = () => {
-        isUserTypingRef.current = false;
-
         if (trimmedInput.length < APP_CONFIG.SEARCH_MIN_LENGTH) {
-            if (urlQuery) {
-                updateUrlParams('', 1, true);
-                canReplaceRef.current = false;
-            }
+            syncUrl('', 1, 'replace');
             dispatch(clearSearch());
             return;
         }
 
-        if (trimmedInput !== urlQuery || urlPage !== 1) {
-            updateUrlParams(trimmedInput, 1, false);
-            canReplaceRef.current = false;
-            return;
-        }
-
-        canReplaceRef.current = false;
-
-        if (error && !isLoading) {
+        const didNavigate = syncUrl(trimmedInput, 1, 'push');
+        if (!didNavigate && error && !isLoading) {
             setRetryCount((count) => count + 1);
         }
     };
@@ -176,9 +179,7 @@ export const useUserSearch = () => {
             return;
         }
 
-        isUserTypingRef.current = false;
-        canReplaceRef.current = false;
-        updateUrlParams(urlQuery, page, false);
+        syncUrl(urlQuery, page, 'push');
     };
 
     return {

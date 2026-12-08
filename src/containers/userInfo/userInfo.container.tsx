@@ -4,9 +4,9 @@ import { PageSection } from '@layouts';
 import { useParams } from 'react-router-dom';
 
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { Alert, Button, CircularProgress, Stack } from '@mui/material';
+import { Alert, Button, Stack } from '@mui/material';
 
-import { NotFoundState, UserInfoCard } from '@components';
+import { NotFoundState, PageLoader, UserInfoCard } from '@components';
 import { COMMON_ACTIONS, ROUTES } from '@constant';
 import { useBackNavigation } from '@hooks';
 import {
@@ -73,17 +73,7 @@ export const UserInfoContainer = () => {
         !user && (isLoading || (Boolean(username) && !error && !isNotFound));
 
     if (showLoader) {
-        return (
-            <Stack
-                flex={1}
-                alignItems="center"
-                justifyContent="center"
-                role="status"
-                aria-label={USER_INFO_ARIA.LOADING}
-            >
-                <CircularProgress color="secondary" />
-            </Stack>
-        );
+        return <PageLoader message={USER_INFO_ARIA.LOADING} />;
     }
 
     const followButton =
