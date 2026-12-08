@@ -80,7 +80,6 @@ export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 
 export {
-    authReducer,
     clearLoggingOut,
     clearProfileError,
     clearSearch,
@@ -107,4 +106,3 @@ export {
     selectUserDetail,
     selectUserSearch,
 } from './selectors/userSelector';
-export { type AuthState } from './slices/authSlice';

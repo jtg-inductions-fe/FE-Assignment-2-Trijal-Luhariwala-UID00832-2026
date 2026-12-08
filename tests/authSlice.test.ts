@@ -1,7 +1,7 @@
-import { configureStore } from '@reduxjs/toolkit';
-
 import { ERROR_MESSAGES, STORAGE_KEYS } from '@constant';
 import { ApiError, fetchAuthenticatedUser } from '@services';
+import { store as appStore } from '@store';
+
 import {
     authReducer,
     type AuthState,
@@ -10,9 +10,10 @@ import {
     logout,
     refreshAuthUser,
     setCredentials,
-} from '@store';
+} from '../src/store/slices/authSlice';
 
-import type { User } from '@types';
+import { baseAuthState, fakeUser } from './fixtures/auth.fixtures';
+import { makeAuthStore } from './utils/testStore';
 
 vi.mock('@services', async (importOriginal) => {
     const actual = await importOriginal<typeof import('@services')>();
@@ -24,43 +25,17 @@ vi.mock('@services', async (importOriginal) => {
 
 const mockFetchUser = vi.mocked(fetchAuthenticatedUser);
 
-const fakeUser: User = {
-    id: 1,
-    login: 'octocat',
-    name: 'Octocat',
-    avatarUrl: 'https://avatars.githubusercontent.com/u/1',
-    profileUrl: 'https://github.com/octocat',
-    bio: null,
-    location: null,
-    blog: '',
-    email: null,
-    createdAt: '2020-01-01T00:00:00Z',
-    followers: 10,
-    following: 5,
-    publicRepos: 2,
+const loadInitialState = async () => {
+    vi.resetModules();
+    const { authReducer: reducer } = await import(
+        '../src/store/slices/authSlice'
+    );
+    return reducer(undefined, { type: '@@INIT' });
 };
-
-const baseState: AuthState = {
-    token: null,
-    user: null,
-    isLoggingOut: false,
-    isProfileLoading: false,
-    profileError: null,
-    profileRequestId: null,
-};
-
-const makeStore = (overrides?: Partial<AuthState>) =>
-    configureStore({
-        reducer: { auth: authReducer },
-        preloadedState: {
-            auth: { ...baseState, ...overrides },
-        },
-    });
 
 describe('authSlice', () => {
     beforeEach(() => {
         localStorage.clear();
-        mockFetchUser.mockReset();
     });
 
     describe('initial state', () => {
@@ -69,12 +44,7 @@ describe('authSlice', () => {
         });
 
         it('starts empty when storage is empty', async () => {
-            vi.resetModules();
-            const { authReducer: reducer } = await import(
-                '../src/store/slices/authSlice'
-            );
-
-            const state = reducer(undefined, { type: '@@INIT' });
+            const state = await loadInitialState();
 
             expect(state.token).toBeNull();
             expect(state.user).toBeNull();
@@ -87,12 +57,7 @@ describe('authSlice', () => {
                 JSON.stringify(fakeUser),
             );
 
-            vi.resetModules();
-            const { authReducer: reducer } = await import(
-                '../src/store/slices/authSlice'
-            );
-
-            const state = reducer(undefined, { type: '@@INIT' });
+            const state = await loadInitialState();
 
             expect(state.token).toBe('token-123');
             expect(state.user).toEqual(fakeUser);
@@ -101,12 +66,7 @@ describe('authSlice', () => {
         it('clears invalid user JSON from storage', async () => {
             localStorage.setItem(STORAGE_KEYS.AUTH_USER, 'bad-json');
 
-            vi.resetModules();
-            const { authReducer: reducer } = await import(
-                '../src/store/slices/authSlice'
-            );
-
-            const state = reducer(undefined, { type: '@@INIT' });
+            const state = await loadInitialState();
 
             expect(state.user).toBeNull();
             expect(localStorage.getItem(STORAGE_KEYS.AUTH_USER)).toBeNull();
@@ -115,7 +75,7 @@ describe('authSlice', () => {
 
     describe('reducers', () => {
         it('saves credentials on login', () => {
-            const store = makeStore({
+            const store = makeAuthStore({
                 isLoggingOut: true,
                 profileError: 'err',
             });
@@ -133,7 +93,7 @@ describe('authSlice', () => {
         });
 
         it('resets auth state on logout', () => {
-            const store = makeStore({
+            const store = makeAuthStore({
                 token: 'token-123',
                 user: fakeUser,
                 isProfileLoading: true,
@@ -144,30 +104,82 @@ describe('authSlice', () => {
             store.dispatch(logout());
 
             expect(store.getState().auth).toEqual({
-                ...baseState,
+                ...baseAuthState,
                 isLoggingOut: true,
             });
         });
 
         it('resets isLoggingOut', () => {
-            const store = makeStore({ isLoggingOut: true });
+            const store = makeAuthStore({ isLoggingOut: true });
             store.dispatch(clearLoggingOut());
             expect(store.getState().auth.isLoggingOut).toBe(false);
         });
 
         it('clears profileError', () => {
-            const store = makeStore({ profileError: 'something failed' });
+            const store = makeAuthStore({ profileError: 'something failed' });
             store.dispatch(clearProfileError());
             expect(store.getState().auth.profileError).toBeNull();
         });
     });
 
+    describe('localStorage listener (real store)', () => {
+        afterEach(() => {
+            appStore.dispatch(logout());
+            appStore.dispatch(clearLoggingOut());
+        });
+
+        it('saves token and user to localStorage on login', () => {
+            appStore.dispatch(
+                setCredentials({ token: 'token-123', user: fakeUser }),
+            );
+
+            expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBe(
+                'token-123',
+            );
+            expect(localStorage.getItem(STORAGE_KEYS.AUTH_USER)).toBe(
+                JSON.stringify(fakeUser),
+            );
+        });
+
+        it('removes token and user from localStorage on logout', () => {
+            appStore.dispatch(
+                setCredentials({ token: 'token-123', user: fakeUser }),
+            );
+            appStore.dispatch(logout());
+
+            expect(localStorage.getItem(STORAGE_KEYS.AUTH_TOKEN)).toBeNull();
+            expect(localStorage.getItem(STORAGE_KEYS.AUTH_USER)).toBeNull();
+        });
+    });
+
     describe('refreshAuthUser', () => {
+        it('sets isProfileLoading and clears previous error while pending', async () => {
+            let resolveFetch!: (user: typeof fakeUser) => void;
+            mockFetchUser.mockReturnValueOnce(
+                new Promise((resolve) => {
+                    resolveFetch = resolve;
+                }),
+            );
+
+            const store = makeAuthStore({
+                token: 'token-123',
+                profileError: 'stale error',
+            });
+
+            const request = store.dispatch(refreshAuthUser());
+
+            expect(store.getState().auth.isProfileLoading).toBe(true);
+            expect(store.getState().auth.profileError).toBeNull();
+
+            resolveFetch(fakeUser);
+            await request;
+        });
+
         it('updates user on success', async () => {
             const updated = { ...fakeUser, name: 'New Name' };
             mockFetchUser.mockResolvedValueOnce(updated);
 
-            const store = makeStore({ token: 'token-123', user: fakeUser });
+            const store = makeAuthStore({ token: 'token-123', user: fakeUser });
             await store.dispatch(refreshAuthUser());
 
             expect(store.getState().auth.user).toEqual(updated);
@@ -180,7 +192,7 @@ describe('authSlice', () => {
                 new ApiError('Unauthorized', 401),
             );
 
-            const store = makeStore({ token: 'token-123' });
+            const store = makeAuthStore({ token: 'token-123' });
             await store.dispatch(refreshAuthUser());
 
             expect(store.getState().auth.profileError).toBe('Unauthorized');
@@ -190,7 +202,7 @@ describe('authSlice', () => {
         it('uses generic error for unknown failures', async () => {
             mockFetchUser.mockRejectedValueOnce(new Error('network error'));
 
-            const store = makeStore({ token: 'token-123' });
+            const store = makeAuthStore({ token: 'token-123' });
             await store.dispatch(refreshAuthUser());
 
             expect(store.getState().auth.profileError).toBe(
@@ -198,9 +210,9 @@ describe('authSlice', () => {
             );
         });
 
-        it('ignores stale responses', () => {
+        it('ignores stale fulfilled responses', () => {
             const state: AuthState = {
-                ...baseState,
+                ...baseAuthState,
                 user: fakeUser,
                 isProfileLoading: true,
                 profileRequestId: 'req-2',
@@ -219,21 +231,50 @@ describe('authSlice', () => {
             expect(next.isProfileLoading).toBe(true);
         });
 
-        it('does not set error when aborted', () => {
+        it('ignores stale rejected responses', () => {
             const state: AuthState = {
-                ...baseState,
+                ...baseAuthState,
                 isProfileLoading: true,
-                profileRequestId: 'req-1',
+                profileError: null,
+                profileRequestId: 'req-2',
             };
 
-            const next = authReducer(state, {
-                type: refreshAuthUser.rejected.type,
-                payload: undefined,
-                meta: { requestId: 'req-1', aborted: true },
-            });
+            const next = authReducer(
+                state,
+                refreshAuthUser.rejected(
+                    null,
+                    'req-1',
+                    undefined,
+                    'Stale error',
+                ),
+            );
 
-            expect(next.isProfileLoading).toBe(false);
+            expect(next.isProfileLoading).toBe(true);
             expect(next.profileError).toBeNull();
+        });
+
+        it('does not set error when aborted', async () => {
+            mockFetchUser.mockImplementationOnce(
+                (_token, signal) =>
+                    new Promise((_resolve, reject) => {
+                        signal?.addEventListener('abort', () => {
+                            reject(new DOMException('Aborted', 'AbortError'));
+                        });
+                    }),
+            );
+
+            const store = makeAuthStore({ token: 'token-123' });
+            const request = store.dispatch(refreshAuthUser());
+
+            request.abort();
+            const result = await request;
+
+            expect(result.meta).toMatchObject({
+                requestStatus: 'rejected',
+                aborted: true,
+            });
+            expect(store.getState().auth.isProfileLoading).toBe(false);
+            expect(store.getState().auth.profileError).toBeNull();
         });
     });
 });
