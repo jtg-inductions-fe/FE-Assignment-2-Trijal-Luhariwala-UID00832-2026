@@ -15,7 +15,7 @@ import { parsePageParam } from '@utils';
 
 import { useDebouncedValue } from './useDebouncedValue';
 
-type UrlHistoryMode = 'push' | 'replace' | 'debounce';
+type Mode = 'push' | 'replace' | 'debounce';
 
 /**
  * Manages GitHub user search state, query params, and pagination.
@@ -59,7 +59,7 @@ export const useUserSearch = () => {
         (
             nextQuery: string,
             nextPage = 1,
-            mode: UrlHistoryMode = 'push',
+            mode: Mode = 'push',
         ): boolean => {
             const normalizedPage = nextQuery ? nextPage : 1;
             const nextUrlKey = `${nextQuery}\0${normalizedPage}`;

@@ -1,1 +1,2 @@
-export { Following } from './following';
+import { Following } from './following';
+export default Following;

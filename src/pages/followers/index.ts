@@ -1,1 +1,2 @@
-export { Followers } from './followers';
+import { Followers } from './followers';
+export default Followers;

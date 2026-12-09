@@ -21,7 +21,6 @@ export const typography = (theme: Theme): TypographyOptions => ({
         fontSize: theme.mixins.toRem(22),
         fontWeight: FONT_WEIGHT.BOLD,
         lineHeight: 1.25,
-        letterSpacing: '-0.02em',
 
         [theme.breakpoints.up('md')]: {
             fontSize: theme.mixins.toRem(26),

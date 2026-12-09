@@ -1,1 +1,2 @@
-export { Suggestions } from './suggestions';
+import { Suggestions } from './suggestions';
+export default Suggestions;
