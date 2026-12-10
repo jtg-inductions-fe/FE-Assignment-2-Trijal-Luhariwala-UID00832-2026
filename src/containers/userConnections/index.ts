@@ -1,1 +1,1 @@
-export { UserConnectionsContainer } from './userConnections.container';
+export { UserConnectionsContainer } from './UserConnections.container';

@@ -4,7 +4,7 @@ import { Button, CircularProgress, Typography } from '@mui/material';
 
 import { getUserDetailRoute } from '@constant';
 
-import { USER_LIST, USER_LIST_ARIA } from './userList.constants';
+import { USER_LIST, USER_LIST_ARIA } from './UserList.constants';
 import {
     ListContainer,
     ListWrapper,
@@ -15,8 +15,8 @@ import {
     UserGroup,
     UsernameText,
     UserRow,
-} from './userList.styles';
-import type { UserListProps } from './userList.types';
+} from './UserList.styles';
+import type { UserListProps } from './UserList.types';
 
 /**
  * Reusable paginated list of GitHub user rows linking user's detail page.

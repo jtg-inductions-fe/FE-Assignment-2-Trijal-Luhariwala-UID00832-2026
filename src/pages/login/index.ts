@@ -1,1 +1,2 @@
-export { Login } from './login';
+import { Login } from './Login';
+export default Login;

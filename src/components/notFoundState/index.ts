@@ -1,2 +1,2 @@
-export { NotFoundState } from './notFoundState.component';
-export type { NotFoundStateProps } from './notFoundState.types';
+export { NotFoundState } from './NotFoundState.component';
+export type { NotFoundStateProps } from './NotFoundState.types';

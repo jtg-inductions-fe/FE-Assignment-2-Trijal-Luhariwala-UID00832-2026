@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
 
-import { AuthActionButton, StyledNavLink } from './navbar.styles';
-import type { NavContentProps } from './navbar.types';
-import { NAVBAR_BUTTON_LABEL } from './navbarContent.constants';
+import { AuthActionButton, StyledNavLink } from './Navbar.styles';
+import type { NavContentProps } from './Navbar.types';
+import { NAVBAR_BUTTON_LABEL } from './NavbarContent.constants';
 
 export const NavbarContent = ({
     navItems,

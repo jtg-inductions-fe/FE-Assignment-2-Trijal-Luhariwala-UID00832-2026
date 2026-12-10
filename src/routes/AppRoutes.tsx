@@ -5,43 +5,17 @@ import { Route, Routes } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
 
-import { GuestRoute } from './guestRoute';
-import { ProtectedRoute } from './protectedRoute';
+import { GuestRoute } from './GuestRoute';
+import { ProtectedRoute } from './ProtectedRoute';
 
-const Home = lazy(() =>
-    import('../pages/home').then((module) => ({ default: module.Home })),
-);
-const Login = lazy(() =>
-    import('../pages/login').then((module) => ({ default: module.Login })),
-);
-const UserInfo = lazy(() =>
-    import('../pages/userInfo').then((module) => ({
-        default: module.UserInfo,
-    })),
-);
-const Profile = lazy(() =>
-    import('../pages/profile').then((module) => ({ default: module.Profile })),
-);
-const Followers = lazy(() =>
-    import('../pages/followers').then((module) => ({
-        default: module.Followers,
-    })),
-);
-const Following = lazy(() =>
-    import('../pages/following').then((module) => ({
-        default: module.Following,
-    })),
-);
-const Suggestions = lazy(() =>
-    import('../pages/suggestions').then((module) => ({
-        default: module.Suggestions,
-    })),
-);
-const NotFound = lazy(() =>
-    import('../pages/notFound').then((module) => ({
-        default: module.NotFound,
-    })),
-);
+const Home = lazy(() => import('../pages/home'));
+const Login = lazy(() => import('../pages/login'));
+const UserInfo = lazy(() => import('../pages/userInfo'));
+const Profile = lazy(() => import('../pages/profile'));
+const Followers = lazy(() => import('../pages/followers'));
+const Following = lazy(() => import('../pages/following'));
+const Suggestions = lazy(() => import('../pages/suggestions'));
+const NotFound = lazy(() => import('../pages/notFound'));
 
 export const AppRoutes = () => (
     <Routes>

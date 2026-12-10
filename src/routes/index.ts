@@ -1,2 +1,2 @@
-export { AppRoutes } from './appRoutes';
-export { ProtectedRoute } from './protectedRoute';
+export { AppRoutes } from './AppRoutes';
+export { ProtectedRoute } from './ProtectedRoute';

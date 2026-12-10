@@ -11,7 +11,7 @@ import { ERROR_MESSAGES, LOGIN_ERROR_MESSAGES } from '@constant';
 import { ApiError, fetchAuthenticatedUser } from '@services';
 import { setCredentials, useAppDispatch } from '@store';
 
-import { loginFormResolver } from './loginForm.utils';
+import { loginFormResolver } from './LoginForm.utils';
 
 /**
  * Container managing GitHub PAT authentication and storing credentials.

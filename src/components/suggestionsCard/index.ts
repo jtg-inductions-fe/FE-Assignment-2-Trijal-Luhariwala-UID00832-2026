@@ -1,2 +1,2 @@
-export { SuggestionsCard } from './suggestionsCard.component';
-export type { SuggestionsCardProps } from './suggestionsCard.types';
+export { SuggestionsCard } from './SuggestionsCard.component';
+export type { SuggestionsCardProps } from './SuggestionsCard.types';

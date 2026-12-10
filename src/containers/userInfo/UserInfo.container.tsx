@@ -19,7 +19,7 @@ import {
     useAuth,
 } from '@store';
 
-import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './userInfo.constants';
+import { NOT_FOUND, USER_ACTIONS, USER_INFO_ARIA } from './UserInfo.constants';
 
 /**
  * Container fetching and displaying a GitHub user's profile and follow state.

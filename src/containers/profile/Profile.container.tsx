@@ -13,7 +13,7 @@ import {
     useAuth,
 } from '@store';
 
-import { PROFILE_ARIA } from './profile.constants';
+import { PROFILE_ARIA } from './Profile.constants';
 
 /**
  * Container fetching and displaying the authenticated user's profile.

@@ -1,2 +1,2 @@
-export { UserList } from './userList.component';
-export type { UserListProps } from './userList.types';
+export { UserList } from './UserList.component';
+export type { UserListProps } from './UserList.types';

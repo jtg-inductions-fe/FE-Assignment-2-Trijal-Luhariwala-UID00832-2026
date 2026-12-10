@@ -1,1 +1,2 @@
-export { UserInfo } from './userInfo';
+import { UserInfo } from './UserInfo';
+export default UserInfo;

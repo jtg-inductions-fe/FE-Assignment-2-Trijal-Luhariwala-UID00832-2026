@@ -1,2 +1,2 @@
-export { MainLayout } from './mainLayout.component';
-export { PageSection } from './mainLayout.styles';
+export { MainLayout } from './MainLayout.component';
+export { PageSection } from './MainLayout.styles';

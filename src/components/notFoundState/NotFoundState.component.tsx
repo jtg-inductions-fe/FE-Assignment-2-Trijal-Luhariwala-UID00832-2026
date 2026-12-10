@@ -12,8 +12,8 @@ import {
     NotFoundContent,
     NotFoundImage,
     NotFoundWrapper,
-} from './notFoundState.styles';
-import type { NotFoundStateProps } from './notFoundState.types';
+} from './NotFoundState.styles';
+import type { NotFoundStateProps } from './NotFoundState.types';
 
 /**
  * Shared 404 component supporting both user not found cards and endpoint not found page.

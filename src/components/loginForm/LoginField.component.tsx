@@ -2,8 +2,8 @@ import { type ChangeEvent, useId } from 'react';
 
 import { OutlinedInput, Typography } from '@mui/material';
 
-import { FieldGroup, FieldHeader } from './loginForm.styles';
-import type { LoginFieldProps } from './loginForm.types';
+import { FieldGroup, FieldHeader } from './LoginForm.styles';
+import type { LoginFieldProps } from './LoginForm.types';
 
 export const LoginField = ({
     label,

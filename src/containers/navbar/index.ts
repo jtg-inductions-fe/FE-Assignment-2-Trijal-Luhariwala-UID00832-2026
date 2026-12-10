@@ -1,1 +1,1 @@
-export { NavbarContainer } from './navbar.container';
+export { NavbarContainer } from './Navbar.container';

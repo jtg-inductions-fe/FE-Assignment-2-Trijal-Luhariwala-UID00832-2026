@@ -1,2 +1,2 @@
-export { SearchBox } from './searchBox.component';
-export type { SearchBoxProps } from './searchBox.types';
+export { SearchBox } from './SearchBox.component';
+export type { SearchBoxProps } from './SearchBox.types';

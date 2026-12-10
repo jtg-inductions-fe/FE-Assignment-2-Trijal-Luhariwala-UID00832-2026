@@ -1,12 +1,12 @@
 import { CircularProgress } from '@mui/material';
 
-import { PAGE_LOADER } from './pageLoader.constants';
+import { PAGE_LOADER } from './PageLoader.constants';
 import {
     PageLoaderCard,
     PageLoaderContainer,
     PageLoaderText,
-} from './pageLoader.styles';
-import { type PageLoaderProps } from './pageLoader.types';
+} from './PageLoader.styles';
+import { type PageLoaderProps } from './PageLoader.types';
 
 /**
  * Generic page-level loading fallback displaying a spinner and status text.

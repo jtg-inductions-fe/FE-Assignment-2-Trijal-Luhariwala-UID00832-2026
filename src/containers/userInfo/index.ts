@@ -1,1 +1,1 @@
-export { UserInfoContainer } from './userInfo.container';
+export { UserInfoContainer } from './UserInfo.container';

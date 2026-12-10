@@ -4,9 +4,9 @@ import CloseIcon from '@mui/icons-material/Close';
 import SearchIcon from '@mui/icons-material/Search';
 import { IconButton, InputAdornment } from '@mui/material';
 
-import { SEARCH_BOX_PLACEHOLDER, SEARCHBOX_ARIA } from './searchBox.constants';
-import { SearchInput, SearchWrapper } from './searchBox.styles';
-import type { SearchBoxProps } from './searchBox.types';
+import { SEARCH_BOX_PLACEHOLDER, SEARCHBOX_ARIA } from './SearchBox.constants';
+import { SearchInput, SearchWrapper } from './SearchBox.styles';
+import type { SearchBoxProps } from './SearchBox.types';
 
 export const SearchBox = ({
     value,

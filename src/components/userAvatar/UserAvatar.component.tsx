@@ -1,7 +1,7 @@
 import { Avatar } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
-import { type UserAvatarProps } from './userAvatar.types';
+import { type UserAvatarProps } from './UserAvatar.types';
 
 export const UserAvatar = styled(Avatar, {
     shouldForwardProp: (prop) => prop !== 'size',
