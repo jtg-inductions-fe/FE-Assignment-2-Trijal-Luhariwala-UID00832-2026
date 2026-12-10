@@ -1,7 +1,7 @@
 import { Typography } from '@mui/material';
 
-import { StatItem, StatLink } from './userInfo.styles';
-import type { UserStatProps } from './userInfo.types';
+import { StatItem, StatLink } from './UserInfo.styles';
+import type { UserStatProps } from './UserInfo.types';
 
 /**
  * Displays a single profile statistic, optionally rendered as a navigation link.

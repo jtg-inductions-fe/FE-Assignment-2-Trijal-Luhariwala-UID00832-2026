@@ -7,7 +7,7 @@ import { APP_CONFIG } from '@constant';
 import { useUserSearch } from '@hooks';
 import { formatUserCount } from '@utils';
 
-import { SEARCH_ARIA, SEARCH_RESULT } from './userSearch.constants';
+import { SEARCH_ARIA, SEARCH_RESULT } from './UserSearch.constants';
 
 /**
  * Container for Github user search with search box and users list.

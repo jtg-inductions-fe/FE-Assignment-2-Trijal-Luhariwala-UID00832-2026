@@ -1,2 +1,2 @@
-export { UserInfoCard } from './userInfo.component';
-export type { UserInfoCardProps } from './userInfo.types';
+export { UserInfoCard } from './UserInfo.component';
+export type { UserInfoCardProps } from './UserInfo.types';

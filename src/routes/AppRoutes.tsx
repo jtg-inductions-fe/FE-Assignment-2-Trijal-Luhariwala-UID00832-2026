@@ -5,8 +5,8 @@ import { Route, Routes } from 'react-router-dom';
 
 import { ROUTES } from '@constant';
 
-import { GuestRoute } from './guestRoute';
-import { ProtectedRoute } from './protectedRoute';
+import { GuestRoute } from './GuestRoute';
+import { ProtectedRoute } from './ProtectedRoute';
 
 const Home = lazy(() => import('../pages/home'));
 const Login = lazy(() => import('../pages/login'));

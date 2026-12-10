@@ -1,2 +1,2 @@
-export { PageLoader } from './pageLoader.component';
-export { type PageLoaderProps } from './pageLoader.types';
+export { PageLoader } from './PageLoader.component';
+export { type PageLoaderProps } from './PageLoader.types';

@@ -7,8 +7,8 @@ import { UserList } from '@components';
 import { COMMON_ACTIONS, ROUTES } from '@constant';
 import { useBackNavigation, useUserConnections } from '@hooks';
 
-import { CONNECTION_COPY } from './userConnections.constants';
-import type { UserConnectionsContainerProps } from './userConnections.types';
+import { CONNECTION_COPY } from './UserConnections.constants';
+import type { UserConnectionsContainerProps } from './UserConnections.types';
 
 /**
  * Container managing paginated followers or following lists.

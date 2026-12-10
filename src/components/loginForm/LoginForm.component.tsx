@@ -13,20 +13,20 @@ import {
     Typography,
 } from '@mui/material';
 
-import { LoginField } from './loginField.component';
+import { LoginField } from './LoginField.component';
 import {
     GITHUB_TOKENS_URL,
     LOGIN_CARD,
     LOGIN_CARD_ARIA,
-} from './loginForm.constants';
+} from './LoginForm.constants';
 import {
     CardHeader,
     FormFields,
     LoginCard,
     LoginWrapper,
     StyledForm,
-} from './loginForm.styles';
-import type { LoginFormProps } from './loginForm.types';
+} from './LoginForm.styles';
+import type { LoginFormProps } from './LoginForm.types';
 
 /**
  * UI for login form for authenticating with username and PAT.

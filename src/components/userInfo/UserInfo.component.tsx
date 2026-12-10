@@ -8,7 +8,7 @@ import { Typography } from '@mui/material';
 
 import { getSafeHttpUrl } from '@utils';
 
-import { MISSING_DETAIL_TEXT, USER_STAT_LABEL } from './userInfo.constants';
+import { MISSING_DETAIL_TEXT, USER_STAT_LABEL } from './UserInfo.constants';
 import {
     CardHeader,
     CardRoot,
@@ -18,9 +18,9 @@ import {
     MetaRow,
     ProfileAvatar,
     StatsRow,
-} from './userInfo.styles';
-import type { UserInfoCardProps } from './userInfo.types';
-import { UserStat } from './userStat.component';
+} from './UserInfo.styles';
+import type { UserInfoCardProps } from './UserInfo.types';
+import { UserStat } from './UserStat.component';
 
 /**
  * Card displaying a GitHub user's info and metadata links.

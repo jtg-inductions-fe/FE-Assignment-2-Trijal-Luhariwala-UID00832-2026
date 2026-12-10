@@ -5,7 +5,7 @@ import { Alert } from '@mui/material';
 import { SuggestionsCard } from '@components';
 import { useSuggestions } from '@hooks';
 
-import { SUGGESTIONS_CONTAINER_ARIA } from './suggestions.constants';
+import { SUGGESTIONS_CONTAINER_ARIA } from './Suggestions.constants';
 
 /**
  * Coordinates the user suggestions feature, owning page-level section layout so SuggestionsCard remains reusable.

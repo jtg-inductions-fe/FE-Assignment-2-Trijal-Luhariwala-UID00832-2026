@@ -14,9 +14,9 @@ import {
     MobileDrawer,
     StyledAppBar,
     StyledToolbar,
-} from './navbar.styles';
-import type { NavbarProps } from './navbar.types';
-import { NavbarContent } from './navbarContent.component';
+} from './Navbar.styles';
+import type { NavbarProps } from './Navbar.types';
+import { NavbarContent } from './NavbarContent.component';
 
 const MOBILE_NAV_ID = 'mobile-navigation-drawer';
 

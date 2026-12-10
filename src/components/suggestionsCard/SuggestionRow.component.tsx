@@ -8,14 +8,14 @@ import { UserAvatar } from '../userAvatar';
 import {
     SUGGESTIONS_CARD,
     SUGGESTIONS_CARD_ARIA,
-} from './suggestionsCard.constants';
+} from './SuggestionsCard.constants';
 import {
     CardRow,
     FollowButton,
     InlineGroup,
     UsernameLink,
-} from './suggestionsCard.styles';
-import type { SuggestionRowProps } from './suggestionsCard.types';
+} from './SuggestionsCard.styles';
+import type { SuggestionRowProps } from './SuggestionsCard.types';
 
 /**
  * Presentational row displaying a single suggested user with follow and dismiss actions.

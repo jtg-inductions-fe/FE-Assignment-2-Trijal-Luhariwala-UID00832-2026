@@ -1,7 +1,7 @@
-export { LoginForm } from './loginForm.component';
+export { LoginForm } from './LoginForm.component';
 export type {
     LoginFieldErrors,
     LoginFieldProps,
     LoginFormProps,
     LoginFormValues,
-} from './loginForm.types';
+} from './LoginForm.types';

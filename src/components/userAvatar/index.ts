@@ -1,1 +1,1 @@
-export { UserAvatar } from './userAvatar.component';
+export { UserAvatar } from './UserAvatar.component';

@@ -2,7 +2,7 @@ import type { FieldErrors, Resolver } from 'react-hook-form';
 
 import { LOGIN_ERROR_MESSAGES } from '@constant';
 
-import { GITHUB_PAT_PATTERN, MAX_USERNAME_LENGTH } from './loginForm.constants';
+import { GITHUB_PAT_PATTERN, MAX_USERNAME_LENGTH } from './LoginForm.constants';
 
 import type { LoginFieldErrors, LoginFormValues } from '@components';
 /**

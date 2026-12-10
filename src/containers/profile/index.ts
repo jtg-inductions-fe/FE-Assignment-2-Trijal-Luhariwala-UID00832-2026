@@ -1,1 +1,1 @@
-export { ProfileContainer } from './profile.container';
+export { ProfileContainer } from './Profile.container';
